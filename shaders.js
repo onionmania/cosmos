@@ -1,6 +1,6 @@
 const VERT = `
-varying vec2 vUv; varying vec3 vN, vP;
-void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`;
+varying vec2 vUv; varying vec3 vN, vP, vL;
+void main(){ vUv=uv; vL=normalize(position); vN=normalize(mat3(modelMatrix)*normal); vec4 p=modelMatrix*vec4(position,1.); vP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }`;
 export const NOISE = `
 float h(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
@@ -10,8 +10,14 @@ float fbm(vec3 p){return .5*n3(p)+.25*n3(p*2.1)+.125*n3(p*4.3)+.0625*n3(p*8.7);}
 
 export const planet = { vertexShader: VERT, fragmentShader: `
 uniform sampler2D map, clouds, night, ring, veil; uniform float veilK;
-uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift;
-varying vec2 vUv; varying vec3 vN, vP;
+uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift; uniform vec4 detail; // detail: 거친 정도, 구덩이, 촘촘함
+varying vec2 vUv; varying vec3 vN, vP, vL;
+${NOISE}
+float pits(vec3 p){ // 크기가 제각각인 구덩이: 가운데는 움푹, 둘레는 볼록
+  vec3 i=floor(p-.5); float o=0.;
+  for(int k=0;k<8;k++){ vec3 c=i+vec3(k&1,(k>>1)&1,(k>>2)&1); float s=h(c+7.3); if(s<.3) continue; vec3 q=c+.5+(vec3(h(c+1.7),h(c+3.1),h(c+5.9))-.5)*.7; float r=.1+.36*s*s*s, x=length(p-q)/r;
+    if(x<2.2) o+=r*(x<1.?(x*x-1.)*.62+.3*x*x*x*x:.3*exp(-(x-1.)*4.2)); }
+  return o; }
 float lum(vec2 u){return dot(texture2D(map,u).rgb,vec3(.33));}
 void main(){
   vec3 N=normalize(vN), V=normalize(cameraPosition-vP), G=N;
@@ -23,6 +29,12 @@ void main(){
       vec3 r1=cross(dy,N), r2=cross(N,dx); float d=dot(dx,r1);
       N=normalize(abs(d)*N-sign(d)*(bx*r1+by*r2)*bump*(1.-veilK)*radius*.12);
     }
+  }
+  if(detail.z>0.&&veilK<.99){
+    float px=length(fwidth(vL))*detail.z, a=smoothstep(.55,.12,px), b=smoothstep(.55,.12,px*2.7), e=smoothstep(.55,.12,px*7.);
+    if(a>0.){ vec3 q=vL*detail.z+detail.w; float t=detail.y*(pits(q)*a+(b>0.?pits(q*2.7+11.)*.42*b:0.)+(e>0.?pits(q*7.+5.)*.18*e:0.))+detail.x*((n3(q*2.3)-.5)*.14*a+(b>0.?(n3(q*6.1)-.5)*.06*b:0.)+(e>0.?(n3(q*15.)-.5)*.026*e:0.));
+      vec3 dx=dFdx(vP), dy=dFdy(vP), r1=cross(dy,N), r2=cross(N,dx); float d=dot(dx,r1), k=radius/detail.z*(1.-veilK);
+      N=normalize(abs(d)*N-sign(d)*(dFdx(t)*r1+dFdy(t)*r2)*k); c*=1.+clamp(t*.55,-.16,.16); }
   }
   if(veilK>0.) c=mix(c,texture2D(veil,vUv+vec2(shift*2.,0.)).rgb,veilK);
   float g=dot(G,light), day=smoothstep(-.12,.3,g), diff=max(dot(N,light),0.);
@@ -62,17 +74,18 @@ void main(){ // 시선이 행성 가장자리를 스치는 높이로 대기 빛�
 export const ringS = { vertexShader: VERT, fragmentShader: `
 uniform sampler2D map; uniform vec3 light, center; uniform float radius; varying vec3 vP, vN; varying vec2 vUv;
 void main(){
-  float u=(length(vP-center)/radius-1.2)/1.1; vec4 c=texture2D(map,vec2(u,.5));
+  float u=(length(vP-center)/radius-1.2)/1.1; vec4 c=texture2D(map,vec2(u,.5)); float fw=fwidth(u);
+  float g1=sin(u*620.+sin(u*97.)*3.)*smoothstep(.006,.001,fw), g2=sin(u*1900.+sin(u*311.)*4.)*smoothstep(.002,.0004,fw); c.rgb*=1.+.13*g1+.1*g2; c.a*=1.-.1*max(g1,0.);
   vec3 q=vP-center; float t=dot(q,light); float d=length(q-t*light)/radius;
   float sh=t<0.?smoothstep(.96,1.03,d):1.;
   gl_FragColor=vec4(c.rgb*(vec3(1.75,1.55,1.25)*sh+.02),c.a*smoothstep(0.,.03,u)*smoothstep(1.,.97,u));
   #include <colorspace_fragment>
 }`};
 
-export const sun = { vertexShader: VERT.replace('varying vec3 vN, vP;','varying vec3 vN, vP, vO;').replace('vUv=uv;','vUv=uv; vO=normalize(position);'), fragmentShader: `
-uniform sampler2D map; uniform float time; varying vec2 vUv; varying vec3 vN,vP,vO; ${NOISE}
+export const sun = { vertexShader: VERT, fragmentShader: `
+uniform sampler2D map; uniform float time; varying vec2 vUv; varying vec3 vN,vP,vL; ${NOISE}
 void main(){
-  float a=fbm(vO*7.+vec3(0.,time*.05,time*.04)), b=fbm(vO*22.+a*3.-vec3(time*.07));
+  float a=fbm(vL*7.+vec3(0.,time*.05,time*.04)), b=fbm(vL*22.+a*3.-vec3(time*.07));
   vec3 c=texture2D(map,vUv+vec2(a-.45,b-.45)*.012).rgb;
   float m=max(dot(normalize(vN),normalize(cameraPosition-vP)),0.);
   c=c*(.75+.9*b)+vec3(1.,.42,.08)*smoothstep(.45,.75,b)*.5;
@@ -81,14 +94,16 @@ void main(){
   #include <colorspace_fragment>
 }`};
 
-export const corona = { vertexShader:`varying vec2 q; uniform float size;
-void main(){ q=position.xy; vec4 p=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.); p.xy+=position.xy*size; gl_Position=projectionMatrix*p; }`, fragmentShader:`
-varying vec2 q; uniform float time,k,o; ${NOISE}
+export const corona = { vertexShader:`varying vec2 q; varying vec3 vE,vK; uniform float size;
+void main(){ q=position.xy; vec4 p=viewMatrix*modelMatrix*vec4(0.,0.,0.,1.); vK=p.xyz; p.xy+=position.xy*size; vE=p.xyz; gl_Position=projectionMatrix*p; }`, fragmentShader:`
+varying vec2 q; varying vec3 vE,vK; uniform float time,k,o,size; ${NOISE}
 void main(){
-  float r=length(q)*k; if(r<.9||length(q)>1.) discard; // r=1 이 태양 표면
-  vec2 d=normalize(q); float ray=fbm(vec3(d*3.5,time*.06))*.6+fbm(vec3(d*11.,r*.6-time*.12))*.5;
+  vec3 D=normalize(vE); vec3 w=D*dot(vK,D)-vK; float r=length(w)*k/size; if(r<.985||length(q)>1.) discard; // r=1 이 태양 표면. 시선이 해를 스치는 높이로 재요
+  vec2 d=normalize(w.xy+1e-6); float ray=fbm(vec3(d*3.5,time*.06))*.6+fbm(vec3(d*11.,r*.6-time*.12))*.5;
   float e=max(r-1.,0.), f=exp(-e*5.)*.85+exp(-e*1.5)*.42*(.45+ray*1.3); f*=1.-smoothstep(.55,1.,length(q));
-  gl_FragColor=vec4(mix(vec3(1.,.32,.06),vec3(1.,.72,.36),exp(-e*3.)),f*o);
+  float s=smoothstep(.5,.68,fbm(vec3(d*2.6,time*.018))), arch=smoothstep(.42,.62,fbm(vec3(d*17.+e*2.5,e*9.-time*.1))); // 홍염
+  float p=s*arch*smoothstep(.34,.0,e)*exp(-e*5.)*smoothstep(.6,2.2,k);
+  vec3 C=mix(vec3(1.,.32,.06),vec3(1.,.72,.36),exp(-e*3.))*f+vec3(1.,.3,.07)*p*1.3; float A=max(C.r,.0001); gl_FragColor=vec4(C/A,A*o);
   #include <colorspace_fragment>
 }`};
 
@@ -112,5 +127,13 @@ uniform vec3 c0,c1,c2; uniform float time,cell,dim; varying vec3 vN,vP,vO; ${NOI
 void main(){ float a=fbm(vO*cell+vec3(0.,time*.05,time*.04)), b=fbm(vO*cell*3.1+a*2.5-vec3(time*.06)), k=a*.62+b*.38;
   vec3 c=mix(mix(c0,c1,smoothstep(.3,.47,k)),c2,smoothstep(.48,.68,k)); float m=max(dot(normalize(vN),normalize(cameraPosition-vP)),0.);
   c*=mix(.5,1.08,pow(m,.55)); c+=c1*pow(1.-m,3.)*.6; gl_FragColor=vec4(c*dim,1.);
+  #include <colorspace_fragment>
+}`};
+
+// 천왕성과 해왕성의 가느다란 고리들: b 의 [거리, 굵기, 밝기]
+export const thin = { vertexShader: VERT, fragmentShader: `
+uniform vec3 light, center, b[9]; uniform float radius; uniform vec3 col; varying vec3 vP;
+void main(){ vec3 q=vP-center; float r=length(q)/radius, w=fwidth(r)*.7, a=0.; for(int i=0;i<9;i++) if(b[i].z>0.){ float h=max(b[i].y,w); a=max(a,b[i].z*min(1.,b[i].y/w)*smoothstep(h,h*.35,abs(r-b[i].x))); }
+  float t=dot(q,light), d=length(q-t*light)/radius; gl_FragColor=vec4(col*(t<0.?smoothstep(.96,1.03,d)*.95+.05:1.),a);
   #include <colorspace_fragment>
 }`};

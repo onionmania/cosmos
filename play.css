@@ -1,5 +1,6 @@
 /* 우주 놀이 */
 body.playing #top,body.playing #dock,body.playing #tags,body.playing #hint{display:none}
+body.playing #snd{top:calc(12px + var(--st))}
 #tabs #play{background:var(--hot);color:#2a0d00;border-color:transparent;font-weight:800;position:sticky;left:0;z-index:2;box-shadow:0 0 0 5px #02030a99}
 #ui{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
 body.playing #ui{display:block}

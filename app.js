@@ -1,3 +1,4 @@
+import { lump, vesta, rock, stone, DETAIL, THIN } from './relief.js';
 import { makeSound } from './audio.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -76,18 +77,6 @@ function lineOf(n, at, color) { // 지나온 길이 밝은 궤도선
 
 /* ---------- 천체 만들기 ---------- */
 const ball = new THREE.SphereGeometry(1, 96, 64), small = new THREE.SphereGeometry(1, 64, 40);
-function lump([x, y, z, rough]) { // 감자 모양 천체
-  const g = new THREE.SphereGeometry(1, 72, 48), p = g.attributes.position, v = new V3();
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i);
-    const k = 1 + rough * (Math.sin(v.x * 2.3 + 1) * Math.cos(v.y * 2.7 + v.z) + .5 * Math.sin(v.z * 5.1 + v.x * 3) * Math.cos(v.y * 4.3) - .4 * Math.exp(-6 * v.distanceToSquared(new V3(.5, .3, .8))));
-    p.setXYZ(i, v.x * x * k, v.y * y * k, v.z * z * k);
-  }
-  g.computeVertexNormals();
-  const n = g.attributes.normal, w = 73; // 이음매의 법선을 맞춤
-  for (let r = 0; r <= 48; r++) { const a = r * w, b = a + 72; v.fromBufferAttribute(n, a).add(new V3().fromBufferAttribute(n, b)).normalize(); n.setXYZ(a, v.x, v.y, v.z); n.setXYZ(b, v.x, v.y, v.z); }
-  return g;
-}
 const by = {}, solid = [], bodies = BODIES.map((d, idx) => {
   const b = { ...d, pos: new V3(), orbPos: new V3(), linePos: new V3(), lineGoal: new V3(), lw: 0, rad: d.r, light: new V3(1, 0, 0), group: new THREE.Group(), ang: d.L0 ?? idx * 137.5, veil: +(d.id === 'venus') };
   by[d.id] = b; b.isMoon = d.cat === '위성'; b.parentBody = by[d.parent];
@@ -97,7 +86,7 @@ const by = {}, solid = [], bodies = BODIES.map((d, idx) => {
   const axis = b.axis = new THREE.Group(); axis.rotation.z = -(b.isMoon ? d.tilt ?? b.parentBody.tilt : d.tilt) * RAD; b.group.add(axis);
   if (d.id === 'earth') axis.rotation.set(-d.tilt * RAD, 0, 0); // 지구 자전축은 진짜 방향으로: 6월에 북쪽이 해를 향해요
   b.frame = axis.rotation.clone();
-  const geo = d.shape ? lump(d.shape) : d.r > .7 ? ball : small;
+  const geo = d.shape ? lump(THREE, d.shape, d.id) : d.r > .7 ? ball : small;
   if (d.id === 'sun') {
     b.mat = new THREE.ShaderMaterial({ ...S.sun, uniforms: { map: { value: tex.sun }, time: { value: 0 } } });
     const K = b.glowK = 4.2;
@@ -105,21 +94,22 @@ const by = {}, solid = [], bodies = BODIES.map((d, idx) => {
     b.glow.frustumCulled = false; scene.add(b.glow);
   } else {
     const u = b.u = { map: { value: tex[d.id] || grey }, clouds: { value: tex.clouds }, night: { value: tex.night }, ring: { value: tex.ring }, veil: { value: tex.venusair }, veilK: { value: b.veil }, light: { value: b.light }, air: { value: new V3(...d.air) }, airK: { value: d.air[3] },
-      bump: { value: d.bump }, center: { value: b.pos }, radius: { value: d.r }, ringN: { value: new V3(0, 1, 0).applyEuler(axis.rotation) }, isEarth: { value: +(d.id === 'earth') }, hasRing: { value: +(d.id === 'saturn') }, shift: { value: 0 }, outer: { value: d.outer || (d.id === 'earth' ? 1.09 : 1.06) } };
+      bump: { value: d.bump }, detail: { value: new THREE.Vector4(...(DETAIL[d.id] || [0, 0, 0]), 40 + idx * 3.37) }, center: { value: b.pos }, radius: { value: d.r }, ringN: { value: new V3(0, 1, 0).applyEuler(axis.rotation) }, isEarth: { value: +(d.id === 'earth') }, hasRing: { value: +(d.id === 'saturn') }, shift: { value: 0 }, outer: { value: d.outer || (d.id === 'earth' ? 1.09 : 1.06) } };
     b.mat = new THREE.ShaderMaterial({ ...S.planet, uniforms: u });
     if (d.air[3]) {
       const h = new THREE.Mesh(ball, new THREE.ShaderMaterial({ ...S.halo, uniforms: u, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
       h.scale.setScalar(u.outer.value); b.group.add(h);
     }
-    if (d.id === 'saturn' || d.id === 'uranus') {
-      const sat = d.id === 'saturn';
-      const r = new THREE.Mesh(new THREE.RingGeometry(sat ? 1.2 : 1.95, sat ? 2.3 : 1.99, 180), sat
-        ? new THREE.ShaderMaterial({ ...S.ringS, uniforms: { map: { value: tex.ring }, light: u.light, center: u.center, radius: u.radius }, side: THREE.DoubleSide, transparent: true, depthWrite: false })
-        : new THREE.MeshBasicMaterial({ color: 0x9fc4cc, transparent: true, opacity: .3, side: THREE.DoubleSide, depthWrite: false }));
+    if (d.id === 'saturn') {
+      const r = new THREE.Mesh(new THREE.RingGeometry(1.2, 2.3, 180), new THREE.ShaderMaterial({ ...S.ringS, uniforms: { map: { value: tex.ring }, light: u.light, center: u.center, radius: u.radius }, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
+      r.rotation.x = -Math.PI / 2; axis.add(r);
+    }
+    const R = THIN[d.id]; if (R) {
+      const r = new THREE.Mesh(new THREE.RingGeometry(R.in, R.out, 220), new THREE.ShaderMaterial({ ...S.thin, uniforms: { light: u.light, center: u.center, radius: u.radius, col: { value: new V3(...R.col) }, b: { value: R.b.map(q => new V3(...q)) } }, side: THREE.DoubleSide, transparent: true, depthWrite: false }));
       r.rotation.x = -Math.PI / 2; axis.add(r);
     }
   }
-  b.mesh = new THREE.Mesh(geo, b.mat); axis.add(b.mesh);
+  b.mesh = new THREE.Mesh(geo, b.mat); axis.add(b.mesh); if (d.id === 'vesta') vesta(THREE, b.mesh).catch(() => {});
   if (d.orbit) { b.path = lineOf(256, (t, v) => v.set(Math.cos(t), 0, -Math.sin(t)).multiplyScalar(d.orbit), b.isMoon ? 0xb9c6de : 0x80a4ff); if (b.isMoon) b.path.rotation.copy(b.frame); }
   if (d.el) b.path = lineOf(720, (t, v) => onEllipse(d.el, t, v), d.cat === '행성' ? 0x80a4ff : CATS[d.cat][0]);
   return b;
@@ -140,18 +130,15 @@ const comet = by.halley;
 
 /* ---------- 소행성대와 카이퍼대 ---------- */
 scene.add(new THREE.PointLight(0xfff2dd, 4, 0, 0), new THREE.AmbientLight(0xffffff, .25));
-function makeBelt(n, inner, outer, high, size, color) {
-  const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color, transparent: true, flatShading: true }), n);
-  const o = new THREE.Object3D(), c = new THREE.Color();
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * 6.283, r = inner + (Math.random() + Math.random()) / 2 * (outer - inner);
-    o.position.set(Math.cos(a) * r, (Math.random() + Math.random() - 1) * high, Math.sin(a) * r); o.rotation.set(a * 9, r * 7, 0);
-    const s = size * (.25 + Math.pow(Math.random(), 4) * 1.1); o.scale.set(s, s * .7, s * 1.2); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
-    m.setColorAt(i, c.setScalar(.35 + Math.random() * .8));
-  }
-  m.frustumCulled = false; scene.add(m); return m;
+function makeBelt(n, inner, outer, high, size, color, seed) { // 돌 모양 넷을 섞고, 큰 돌은 더 곱게 깎아요
+  const g = new THREE.Group(), mat = new THREE.MeshLambertMaterial({ ...stone(THREE, color), bumpScale: 2.2, transparent: true }), o = new THREE.Object3D(), c = new THREE.Color();
+  const list = Array.from({ length: n }, () => { const a = Math.random() * 6.283, r = inner + (Math.random() + Math.random()) / 2 * (outer - inner), t = Math.pow(Math.random(), 4); return [a, r, t]; }), kinds = [[0, 1], [1, 1], [2, 1], [3, 3], [4, 3]];
+  kinds.forEach(([k, fine], q) => { const mine = list.filter(([, , t], i) => fine > 1 ? t > .55 && i % 2 === q - 3 : t <= .55 && i % 3 === q), m = new THREE.InstancedMesh(rock(THREE, seed + k * 11, fine), mat, mine.length);
+    mine.forEach(([a, r, t], i) => { o.position.set(Math.cos(a) * r, (Math.random() + Math.random() - 1) * high, Math.sin(a) * r); o.rotation.set(a * 9, r * 7, a * 5); o.scale.setScalar(size * (.25 + t * 1.1)); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(.6 + Math.random() * .8)); });
+    m.frustumCulled = false; g.add(m); });
+  g.material = mat; scene.add(g); return g;
 }
-const belts = [makeBelt(1700, 30.3, 37.3, 1, .1, 0xa3978a), makeBelt(2600, 109, 144, 7, .22, 0x9db4cf)];
+const belts = [makeBelt(1700, 30.3, 37.3, 1, .1, [176, 160, 143], 21), makeBelt(2600, 109, 144, 7, .22, [168, 190, 214], 77)];
 
 /* ---------- 상태 ---------- */
 let W = 1, H = 1, days = (Date.now() - J2000) / 864e5, speed = 1;
