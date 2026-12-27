@@ -1,6 +1,7 @@
 // 우주 놀이의 3D 장면들. 각 함수는 장면을 만들고 { tick(dt), end() } 를 돌려줘요. 햇빛은 따로 말이 없으면 +x 에서 와요.
 import { INSIDE, GRAV, GRAV_TEXT, PROBES, RIDES, PLACES, STARS } from './play-data.js';
 import { makeModels } from './models.js';
+import { makeCraft } from './craft.js';
 import { galaxy } from './galaxy.js';
 
 const RAD = Math.PI / 180, mixn = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -92,30 +93,30 @@ export const ACTS = {
 
   /* ---------- 빛·로켓 여행 ---------- */
   travel(x) {
-    const T = x.THREE, M = makeModels(T), LEN = 74, KEYS = Object.keys(RIDES), AU = 149597870.7; let ride = 'light', to = 'mars', run = null, dest, earth, craft, passing = [], marks0;
-    x.turn.enabled = false; const L = new T.Vector3(.55, .35, .75).normalize(); x.lamp.position.copy(L).multiplyScalar(5); x.fill.intensity = 1.1;
+    const T = x.THREE, M = makeCraft(T, x.renderer), LEN = 74, KEYS = Object.keys(RIDES), AU = 149597870.7; let ride = 'light', to = 'mars', run = null, dest, earth, craft, passing = [], marks0;
+    x.turn.enabled = false; const L = new T.Vector3(.55, .35, .75).normalize(); x.lamp.position.copy(L).multiplyScalar(5); x.lamp.intensity = 1.9; x.fill.intensity = .5;
     const real = id => id === 'moon' ? 384400 : x.au(x.by[id], x.day()).distanceTo(x.au(x.by.earth, x.day())) * AU;
     const secs = (id, k) => real(id) / RIDES[k][1];
     const long = s => { if (s < 60) return `${s < 10 ? s.toFixed(1) : Math.round(s)}초`; if (s < 3600) { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${m}분${r ? ` ${r}초` : ''}`; } if (s < 86400) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return `${h}시간${m ? ` ${m}분` : ''}`; } const d = s / 86400; if (d < 60) return `${d < 10 ? d.toFixed(1) : Math.round(d)}일`; if (d < 365.25) return `${Math.round(d / 30.44)}달`; const y = d / 365.25; return y < 10 ? `${y.toFixed(1)}년` : y < 1e4 ? `${Math.round(y).toLocaleString('ko')}년` : `${Math.round(y / 1e4).toLocaleString('ko')}만 년`; };
     // 지나가는 별빛
     const N = 260, pos = new Float32Array(N * 6), seed = Array.from({ length: N }, () => { const a = Math.random() * 6.283, r = 1.8 + Math.random() * 11; return [Math.cos(a) * r, Math.sin(a) * r, Math.random() * 60]; }), sg = new T.BufferGeometry(); sg.setAttribute('position', new T.BufferAttribute(pos, 3)); const streak = new T.LineSegments(sg, new T.LineBasicMaterial({ color: 0xb9d0ff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); streak.frustumCulled = false; x.root.add(streak);
     function light() { const g = new T.Group(), m = (o, c, w, l, z) => { const p = new T.Mesh(new T.PlaneGeometry(w, l), new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { c: { value: new T.Color(c) }, o: { value: o } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;uniform float o;void main(){float x=abs(u.x-.5)*2.;float h=u.y>.86?(1.-u.y)/.14:pow(u.y/.86,2.2);gl_FragColor=vec4(c,o*h*pow(1.-x,2.5));}' })); p.rotation.x = -Math.PI / 2; p.position.z = z; return p; }; for (const a of [0, Math.PI / 2]) { const h = new T.Group(); h.add(m(.9, 0xffd36a, 1.1, 4.4, 1.7), m(1, 0xffffff, .4, 3, 1.1)); h.rotation.z = a; g.add(h); } const b = new T.Mesh(new T.PlaneGeometry(2.2, 2.2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 u;void main(){u=position.xy/1.1;vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy;gl_Position=projectionMatrix*p;}', fragmentShader: 'varying vec2 u;void main(){float r=length(u);if(r>1.)discard;float a=exp(-r*r*90.)*1.4+exp(-r*5.)*.55;gl_FragColor=vec4(mix(vec3(1.,.72,.3),vec3(1.,.98,.9),exp(-r*9.)),a*(1.-r));}' })); b.frustumCulled = false; g.add(b); return g; }
-    const drop = o => { if (!o) return; const g = o.g || o; x.root.remove(g); g.traverse(q => { q.geometry?.dispose(); q.material?.dispose?.(); }); if (o.g) o.gone = true; };
+    const drop = o => { if (!o) return; const g = o.g || o; x.root.remove(g); if (!g.userData.nasa) g.traverse(q => { q.geometry?.dispose(); q.material?.dispose?.(); }); if (o.g) o.gone = true; };
     const sizeOf = id => ({ moon: 1.5, sun: 3.4, mercury: 1.4, jupiter: 3.2, saturn: 2.1, uranus: 2.1, neptune: 2.1, pluto: 1.3 })[id] || 1.7;
     function setup() {
       run = null; [dest, craft, ...passing].forEach(drop); passing = []; if (!earth) { earth = x.planet('earth', 1.5, { sun: L, tilt: 10 }); earth.mesh.rotation.y = -1.2; x.root.add(earth.g); earth.g.position.set(-1.1, -1, 1.3); }
       dest = x.planet(to, sizeOf(to), { sun: L, tilt: to === 'saturn' ? 20 : 5 }); dest.g.position.set(0, 0, -LEN); if (to === 'saturn') dest.axis.rotation.x = .3; if (x.by[to].face != null) dest.mesh.rotation.y = -Math.PI / 2 - (x.by[to].face - .5) * 2 * Math.PI; x.root.add(dest.g);
       const order = ['mars', 'jupiter', 'saturn', 'uranus', 'neptune'], n = to === 'pluto' ? 5 : order.indexOf(to), mid = to === 'sun' ? ['venus', 'mercury'] : to === 'mercury' ? ['venus'] : n > 0 ? order.slice(0, n) : []; // 가는 길에 스쳐 지나가는 행성들
       mid.forEach((id, i) => { const p = x.planet(id, sizeOf(id) * .8, { sun: L, tilt: 15 }), s = i % 2 ? 1 : -1; p.g.position.set(s * (3.4 + sizeOf(id) * .5), .6 * s, -LEN * (i + 1) / (mid.length + 1)); x.root.add(p.g); passing.push(p); });
-      craft = ride === 'light' ? light() : M[ride](); if (ride !== 'light') craft.scale.setScalar(ride === 'rocket' ? .62 : .7); x.root.add(craft); place(0); go.hidden = false; go.textContent = '출발!'; table.hidden = true;
-      const n1 = x.by[to].name; x.say(`${n1}까지 얼마나 걸릴까?`, ride === 'light' ? '빛은 세상에서 가장 빨라요. 1초에 지구를 일곱 바퀴 반이나 돌아요!' : ride === 'rocket' ? '보이저 1호만큼 빠른 로켓이에요. 총알보다 훨씬 빨라요!' : '여행 갈 때 타는 비행기예요. 우주까지 날아간다고 상상해 봐요!'); x.layout();
+      craft = new T.Group(); x.root.add(craft); const box = craft; if (ride === 'light') craft.add(light()); else M.get(ride, g => { if (box !== craft) return; const s = g.userData.size; box.userData.nasa = g.userData.nasa; box.add(g); if (ride === 'plane') g.scale.setScalar(.54); else { const f = M.plume(.115, 2.7); f.position.z = s ? s.y / 2 - .02 : .85; if (!s) g.scale.setScalar(.62); if (g.userData.flame) g.userData.flame.visible = false; box.add(f); box.userData.flame = f; } }); place(0); go.hidden = false; go.textContent = '출발!'; table.hidden = true;
+      const n1 = x.by[to].name; x.say(`${n1}까지 얼마나 걸릴까?`, ride === 'light' ? '빛은 세상에서 가장 빨라요. 1초에 지구를 일곱 바퀴 반이나 돌아요!' : ride === 'rocket' ? '사람을 달에 데려다준 새턴 5호예요. 보이저 1호만큼 빠르다고 상상해 봐요!' : '여행 갈 때 타는 비행기예요. 우주까지 날아간다고 상상해 봐요!'); x.layout();
     }
-    function place(k) { const e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, end = -(LEN - sizeOf(to) * (to === 'saturn' ? 2.4 : 1) - 3.4), z = mixn(-1.2, end, e); craft.position.set(0, 0, z); x.cam.position.set(1, 1.15, z + 6.2); x.cam.lookAt(-.02, .12, z - 2); }
+    function place(k) { const e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, end = -(LEN - sizeOf(to) * (to === 'saturn' ? 2.4 : 1) - 3.4), z = mixn(-1.2, end, e); craft.position.set(0, 0, z); const [a, b, c, u, v] = ride === 'rocket' ? [1.15, 1.42, 6.4, .12, .2] : ride === 'plane' ? [1.05, 1.55, 6.2, .03, .42] : [1, 1.15, 6.2, -.02, .12]; x.cam.position.set(a, b, z + c); x.cam.lookAt(u, v, z - 2); }
     const ride0 = x.seg(KEYS.map(k => RIDES[k][0]), i => { ride = KEYS[i]; setup(); }), places = x.roll(PLACES.map(i => [x.by[i].name, i]), i => { to = PLACES[i]; setup(); }, PLACES.indexOf(to));
     const table = x.el('dl'), go = x.go('출발!', () => { const s = secs(to, ride); run = { t: 0, s, time: ride === 'light' && to === 'moon' ? s : 6.5 }; go.hidden = true; table.hidden = true; x.layout(); }); go.before(table);
     x.note('오늘 지구와의 진짜 거리로 계산했어요. 똑바로 날아갔을 때예요. 가는 길의 행성들은 보기 좋게 세워 두었어요.'); setup();
     return { chase: true, end() { x.turn.enabled = false; }, tick(d) {
-      if (dest.star) dest.mesh.rotation.y += d * .02; else dest.mesh.rotation.y += d * .03; let v = 0; if (craft.userData.flame) { craft.userData.flame.visible = !!run; craft.userData.flame.scale.set(1, .8 + Math.random() * .5, 1); } if (ride !== 'light') craft.rotation.z = Math.sin(performance.now() / 700) * .06;
+      if (dest.star) dest.mesh.rotation.y += d * .02; else dest.mesh.rotation.y += d * .03; let v = 0; if (craft.userData.flame) { craft.userData.flame.visible = !!run; craft.userData.flame.userData.t.value += d; craft.userData.flame.scale.z = .85 + Math.random() * .25; } if (ride !== 'light') craft.rotation.z = Math.sin(performance.now() / 700) * .06;
       if (run) { run.t += d; const k = Math.min(1, run.t / run.time); place(k); v = Math.sin(k * Math.PI);
         if (k < 1) x.say(`${long(run.s * k)}째 가는 중`, run.time === run.s ? '진짜 빠르기 그대로예요! 빛은 달까지 이만큼밖에 안 걸려요.' : `${josa(RIDES[ride][0], '이', '가')} ${x.by[to].name}까지 날아가고 있어요. 시간을 아주 빨리 돌리는 중이에요!`);
         else { const y = run.s / 86400 / 365.25, old = y >= 1 && y < 90 ? ` 여섯 살에 떠나면 ${6 + Math.floor(y)}살에 도착해요.` : y >= 90 ? ' 사람이 사는 동안에는 도착할 수 없어요!' : ''; x.say(`${x.by[to].name} 도착!`, `${josa(RIDES[ride][0], '은', '는')} ${long(run.s)} 걸렸어요.${old}`); table.replaceChildren(...KEYS.map(q => { const o = x.el('div'); o.append(x.el('dt', '', RIDES[q][0]), x.el('dd', '', long(secs(to, q)))); return o; })); table.hidden = false; go.hidden = false; go.textContent = '다시 출발!'; run = null; x.layout(); } }
@@ -124,14 +125,20 @@ export const ACTS = {
 
   /* ---------- 탐사선 ---------- */
   probe(x) {
-    const T = x.THREE, M = makeModels(T), L = new T.Vector3(.5, .45, .8).normalize(); let cur, back; x.lamp.position.copy(L).multiplyScalar(6); x.lamp.intensity = 3.4; x.fill.intensity = 1.2;
-    const facts = x.el('dl'), wipe = o => { if (!o) return; const g = o.g || o; x.root.remove(g); g.traverse(q => { q.geometry?.dispose(); q.material?.dispose?.(); }); };
-    const SET = { voyager: [2.7, [.4, .5, 1], null, null, .2], iss: [3.1, [.3, .75, 1], ['earth', 9, [3, -12.5, -5]], null, 0], danuri: [2.3, [.35, .35, 1], ['moon', 5, [4.5, -5.2, -7]], null, 0], rover: [1.9, [.75, .42, 1], ['mars', 40, [0, -40, 0]], [0, 1, 0], 0], webb: [2.2, [.55, .5, 1], ['earth', .35, [-3, 2.2, -14]], [0, .9, 0], .3], parker: [2.1, [-.9, .3, .75], ['sun', 5, [4, 2, -20]], null, 0] };
-    const show = i => { const [id, name, year, where, text, wow] = PROBES[i], [r, dir, bg, at, tilt] = SET[id]; wipe(cur); wipe(back); back = null; cur = M[id](); cur.rotation.z = tilt; x.root.add(cur);
-      if (bg) { back = x.planet(bg[0], bg[1], { sun: L, tilt: 12 }); back.g.position.set(...bg[2]); back.mesh.rotation.y = 2.4; if (id === 'rover') back.u.bump.value = 0; x.root.add(back.g); }
-      cur.userData.spin = id !== 'rover'; x.say(name, text); facts.replaceChildren(...[['떠난 해', year], ['어디에', where], ['놀라운 점', wow]].map(([k, v]) => { const d = x.el('div'); d.append(x.el('dt', '', k), x.el('dd', '', v)); return d; })); x.layout(true); x.frameOn(r, r * .82, dir, at); };
-    const list = x.roll(PROBES.map(p => [p[1]]), show); x.cap.low.append(facts); x.note('손가락으로 돌려 봐요. 모형은 알아보기 쉽게 간단히 만들었어요.');
-    return { ready: () => show(0), tick(d) { if (cur?.userData.spin) cur.rotation.y += d * .22; if (back && !back.star) back.mesh.rotation.y += d * .01; } };
+    const T = x.THREE, M = makeCraft(T, x.renderer), L = new T.Vector3(.5, .45, .8).normalize(); let cur, back; x.lamp.position.copy(L).multiplyScalar(6); x.lamp.intensity = 3.4; x.fill.intensity = 1.2;
+    const facts = x.el('dl'), wipe = o => { if (!o) return; const g = o.g || o; x.root.remove(g); if (!g.userData.nasa) g.traverse(q => { q.geometry?.dispose(); q.material?.dispose?.(); }); };
+    // 그림자까지 있어야 진짜처럼 보여요
+    const { renderer } = x, S = x.lamp.shadow, shade = g => g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; x.lamp.castShadow = true; S.mapSize.set(2048, 2048); S.bias = -.0004; S.normalBias = .012; S.radius = 2;
+    let ground;
+    // [보는 크기, 보는 쪽, 뒤에 둘 천체, 가운데, 기울기, 놓을 자리]
+    const SET = { voyager: [2.6, [-.55, .5, 1], null, null, .12, [0, 0, 0]], iss: [3.1, [.3, .75, 1], ['earth', 9, [3, -12.5, -5]], null, 0], danuri: [2.35, [.5, .3, 1], ['moon', 5, [4.5, -5.2, -7]], null, 0], rover: [1.9, [.75, .42, 1], ['mars', 40, [0, -40, 0]], [0, .95, 0], 0], webb: [2.35, [.1, .45, 1], ['earth', .35, [-3, 2.2, -14]], null, .1], parker: [2.1, [-.9, .3, .75], ['sun', 5, [4, 2, -20]], null, 0] };
+    let turnNo = 0; const show = i => { const [id, name, year, where, text, wow] = PROBES[i], [r, dir, bg, at, tilt, put] = SET[id], me = ++turnNo; wipe(cur); wipe(back); back = cur = null; if (id === 'rover' && !ground) x.root.add(ground = M.mars()); if (ground) ground.visible = id === 'rover'; x.lamp.intensity = id === 'parker' ? 3.2 : 2.5; x.fill.intensity = id === 'parker' ? 2.4 : .55;
+      if (bg) { back = x.planet(bg[0], bg[1], { sun: L, tilt: 12 }); back.g.position.set(...bg[2]); back.mesh.rotation.y = 2.4; if (id === 'rover') { back.u.bump.value = 0; back.axis.rotation.x = 1.25; back.g.position.y = -40.32; } x.root.add(back.g); }
+      const c = S.camera; c.left = c.bottom = -r * 1.5; c.right = c.top = r * 1.5; c.near = .5; c.far = 14; c.updateProjectionMatrix();
+      M.get(id, g => { if (me !== turnNo) return; const h = new T.Group(); h.add(g); if (put) g.position.set(...put); if (id === 'rover' && g.userData.size) g.position.y = g.userData.size.y / 2; h.rotation.z = tilt; h.userData = { nasa: g.userData.nasa, spin: id !== 'rover' }; shade(h); cur = h; x.root.add(h); });
+      x.say(name, text); facts.replaceChildren(...[['떠난 해', year], ['어디에', where], ['놀라운 점', wow]].map(([k, v]) => { const d = x.el('div'); d.append(x.el('dt', '', k), x.el('dd', '', v)); return d; })); x.layout(true); x.frameOn(r, r * .82, dir, at); PROBES.slice(i + 1, i + 2).forEach(p => M.preload(p[0])); };
+    const list = x.roll(PROBES.map(p => [p[1]]), show); x.cap.low.append(facts); x.note('손가락으로 돌려 봐요. 다누리 말고는 NASA가 공개한 3D 모형이에요.');
+    return { ready: () => show(0), end() { renderer.shadowMap.enabled = false; x.lamp.castShadow = false; S.map?.dispose(); S.map = null; }, tick(d) { if (cur?.userData.spin) cur.rotation.y += d * .22; if (back && !back.star) back.mesh.rotation.y += d * .01; } };
   },
 
   /* ---------- 행성 속 ---------- */
