@@ -1,6 +1,7 @@
 // 우주 놀이의 3D 장면들. 각 함수는 장면을 만들고 { tick(dt), end() } 를 돌려줘요. 햇빛은 따로 말이 없으면 +x 에서 와요.
 import { INSIDE, GRAV, GRAV_TEXT, PROBES, RIDES, PLACES, STARS } from './play-data.js';
 import { makeModels } from './models.js';
+import { galaxy } from './galaxy.js';
 
 const RAD = Math.PI / 180, mixn = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const mean = d => ((d % 360) + 360) % 360;
@@ -17,6 +18,7 @@ export function moonAngle(d) { // d: 2000-01-01 12시부터 지난 날
 }
 
 export const ACTS = {
+  galaxy,
   /* ---------- 일식과 월식 ---------- */
   eclipse(x) {
     const T = x.THREE, R = 3.6, at = new T.Vector3(-1.7, 0, 0); let lunar = false, ctl;
