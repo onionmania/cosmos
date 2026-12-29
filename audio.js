@@ -1,4 +1,6 @@
-/* 배경음악과 효과음: 음원 파일 없이 Web Audio 로 그때그때 만들어요 */
+/* 배경음악은 audio/ 의 두 고리를 겹쳐 틀고, 효과음은 Web Audio 로 그때그때 만들어요.
+   음악 파일을 못 읽으면 직접 만든 가락으로 대신해요 */
+const LOOPS = [['audio/pad.mp3', 78.5], ['audio/engine.mp3', 46]]; // [파일, 한 바퀴 초]. 길이가 달라 겹침이 계속 바뀌어요
 
 const hz = m => 440 * 2 ** ((m - 69) / 12);
 // 화음 한 마디 [베이스, 화음...]. 리디아 느낌(올라간 4도)을 섞어 신비롭게
@@ -61,11 +63,23 @@ export function makeSynth(ac, out = ac.destination) {
     if (n % 3 === 1) tone(t + 2.6, hz(93 + PENTA[n % 5]), { vol: .02, rel: 1.8, glide: 1.5, to: [hall, echo] });
   }
 
+  let tape = ''; // '' → 'loading' → 'on' | 'fail'
+  function play() {
+    tape = 'loading';
+    Promise.all(LOOPS.map(async ([url]) => { const r = await fetch(url); if (!r.ok) throw new Error(url); return ac.decodeAudioData(await r.arrayBuffer()); })).then(list => {
+      const fade = gain(0, duck), t = ac.currentTime; fade.gain.setValueAtTime(0, t); fade.gain.linearRampToValueAtTime(1, t + 3);
+      // 파일 앞뒤에 덧붙인 부분 안쪽에서 정확히 한 바퀴씩 돌려요
+      list.forEach((buf, i) => { const s = ac.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = 1; s.loopEnd = 1 + LOOPS[i][1]; s.connect(fade); s.start(t, 1); });
+      tape = 'on';
+    }).catch(() => { tape = 'fail'; });
+  }
+
   let bars = 0, next = 0;
   return {
     music, duck,
-    /** until 초까지의 가락을 미리 예약 */
-    schedule(until) { if (next < ac.currentTime) next = ac.currentTime + .1; while (next < until) { bar(bars++, next); next += BAR; } },
+    tape: () => tape,
+    /** 음악 파일을 틀고, 못 읽었으면 until 초까지의 가락을 미리 예약 */
+    schedule(until) { if (!tape) play(); if (tape !== 'fail') return; if (next < ac.currentTime) next = ac.currentTime + .1; while (next < until) { bar(bars++, next); next += BAR; } },
     /** 천체를 넘길 때: 휙 + 또롱. step 이 클수록 높은 음 */
     hop(step = 0, t = ac.currentTime + .01) {
       const m = 72 + PENTA[step % 5] + 12 * (Math.floor(step / 5) % 2);
