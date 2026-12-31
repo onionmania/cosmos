@@ -5,6 +5,8 @@
 - 한 손가락으로 돌리기, 두 손가락으로 확대·축소·이동, 천체를 눌러 날아가기
 - 이름 옆 분류표(항성, 행성, 왜소행성, 위성, 소행성, 혜성, 띠)
 - 크기 대보기, 시간 빠르기, 읽어 주기
+- 좌우 화살표나 카드 밀기로 다음 천체 보기, 카드 접기, 사진 찍기
+- 우주 놀이 16가지: 태양계 여행, 로켓 발사(누리호), 계절 햇빛, 오늘 밤 하늘, 별의 일생, 블랙홀 등
 
 ## 구조
 
@@ -48,5 +50,7 @@
 - `audio.js`: 배경음악과 효과음. 배경음악은 [Pixabay](https://pixabay.com/) 무료 음원 3개(liecio의 space sound 2개, u_7hpxkdroz2의 space)를 섞었어요. u_7hpxkdroz2의 소리(`audio/main.mp3`)가 중심이고, liecio의 두 소리(`audio/soft.mp3`)를 아주 작게 겹쳐요. 효과음은 음원 파일 없이 만들어요.
 - `relief.js`: 소행성·혜성·돌멩이의 울퉁불퉁한 모양과 표면 잔무늬. 베스타는 NASA 돈 탐사선이 잰 높낮이(`tex/vesta_h.png`)를 써요. 가까이서 보이는 작은 구덩이와 거친 결은 실제 사진에 덧그린 상상 무늬예요.
 - `home.js`: 낮과 밤·계절 창에 나오는 작은 마을
+- `acts2.js`: 별의 일생, 블랙홀, 오늘 밤 하늘, 로켓 발사. `starlook.js`: 항성 23개의 서로 다른 모습(온도와 알려진 특징을 살린 상상 그림). `sky-data.js`: 별자리 자료 [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, `lib/d3-celestial.LICENSE`)
+- `tools-plays.py`: 놀이 고르기 그림(`tex/plays.jpg`)을 실제 장면에서 다시 찍는 도구
 - `tools-thumbs.py`: 아래 목록 그림을 앱과 똑같은 모형으로 다시 찍는 도구
 - `craft.js`: 탐사선·로켓·비행기 모형. `models/*.glb`는 [NASA 3D Resources](https://github.com/nasa/NASA-3D-Resources)의 공개 모형(보이저, 국제우주정거장, 퍼서비어런스, 제임스 웹, 파커, 새턴 5호, 우주 비행사)을 휴대폰용으로 가볍게 줄인 것이고, 다누리와 여객기는 직접 만들었어요. NASA가 이 앱을 보증하거나 후원한다는 뜻은 아니에요.

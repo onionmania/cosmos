@@ -1,5 +1,5 @@
 // 우주 놀이의 틀: 메뉴, 3D 장면 무대, 도장, 퀴즈. 장면 하나하나는 acts.js 에 있어요.
-import { PLAYS, INSIDE, GRAV, TITLES, QUIZ } from './play-data.js';
+import { PLAYS, GROUPS, INSIDE, GRAV, TITLES, QUIZ } from './play-data.js';
 import { ACTS } from './acts.js';
 import { CATS } from './data.js';
 
@@ -21,6 +21,11 @@ const ICON = {
   weight: '<path d="M8 36h32l3 7H5z" fill="#8fa2ff"/><circle cx="24" cy="13" r="9" fill="#eef1ff"/><path d="M18 13a6 5 0 0112 0 6 5 0 01-12 0z" fill="#26346e"/><path d="M17 21h14l2 11H15z" fill="#eef1ff"/><path d="M20 25h8v4h-8z" fill="#ff8f5a"/>',
   stars: '<circle cx="30" cy="22" r="17" fill="#ff5a2a"/><path d="M19 14q5-6 12-5M22 30q8 6 17-1" stroke="#ffb06a" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="10" cy="36" r="6" fill="#ffd45c"/><circle cx="3.5" cy="43" r="2" fill="#cfe0ff"/>',
   galaxy: '<g transform="rotate(-24 24 24)"><ellipse cx="24" cy="24" rx="22" ry="11" fill="#5a6fe0" opacity=".45"/><path d="M3 26c3-10 16-14 25-10M45 22c-3 10-16 14-25 10" stroke="#a9c0ff" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="24" cy="24" rx="9" ry="6" fill="#ffe0a0"/></g><circle cx="8" cy="8" r="1.8" fill="#fff"/><circle cx="40" cy="41" r="1.6" fill="#ffd45c"/>',
+  night: '<circle cx="24" cy="24" r="20" fill="#16225c"/><path d="M12 14l8 5 7-3 5 9 7 6M20 19l-3 12" stroke="#8fa9ff" stroke-width="2" fill="none"/><g fill="#ffe9a0"><circle cx="12" cy="14" r="2.6"/><circle cx="20" cy="19" r="2"/><circle cx="27" cy="16" r="2"/><circle cx="32" cy="25" r="2.8"/><circle cx="39" cy="31" r="2"/><circle cx="17" cy="31" r="2.4"/></g>',
+  life: '<circle cx="24" cy="24" r="20" fill="#ff6a3a" opacity=".3"/><path d="M24 3l4 13 13-5-7 12 11 7-13 1 1 13-9-10-9 10 1-13-13-1 11-7L7 11l13 5z" fill="#ffb84a"/><circle cx="24" cy="24" r="6.5" fill="#fff"/>',
+  hole: '<ellipse cx="24" cy="25" rx="22" ry="6" fill="#ff8a2c"/><circle cx="24" cy="22" r="13" fill="#ffc266"/><circle cx="24" cy="23" r="9.5" fill="#05060f"/><path d="M3 25c6 5 36 5 42 0-3 8-39 8-42 0z" fill="#ffd68a"/>',
+  launch: '<path d="M24 3c6 5 7 12 7 20v9H17v-9c0-8 1-15 7-20z" fill="#eef1ff"/><path d="M17 24l-6 8v5l6-4zM31 24l6 8v5l-6-4z" fill="#4b7bff"/><circle cx="24" cy="18" r="3.4" fill="#4b7bff"/><path d="M19 34h10l-2 7-3 5-3-5z" fill="#ff8f3a"/><path d="M22 34h4l-2 7z" fill="#ffe9a0"/>',
+  tour: '<circle cx="17" cy="29" r="11" fill="#ffb53d"/><path d="M4 40C16 20 30 12 44 10" stroke="#8fa2ff" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" fill="none"/><circle cx="34" cy="15" r="5" fill="#4aa3ff"/><circle cx="42" cy="30" r="4" fill="#ff7a4a"/>',
   quiz: '<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd45c"/><path d="M20 20q0-5 4.5-5t4.5 4c0 3-5 3-5 7" stroke="#5a3500" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="24" cy="32" r="2" fill="#5a3500"/>',
   board: '<rect x="6" y="5" width="36" height="38" rx="7" fill="#eef1ff"/><circle cx="17" cy="17" r="6" fill="#ff8f5a"/><circle cx="31" cy="17" r="6" fill="#ff8f5a"/><circle cx="17" cy="32" r="6" fill="#ff8f5a"/><circle cx="31" cy="32" r="5" fill="none" stroke="#9aa6d8" stroke-width="2" stroke-dasharray="3 3"/>',
 };
@@ -76,9 +81,9 @@ export function makePlay(app) {
   /* ---------- 아래 설명판 ---------- */
   const cap = {}; let capText = '';
   function panel() {
-    const box = $('panel'); box.replaceChildren(); const c = el('div', 'cap'), d = el('div'); d.append(cap.t = el('b'), cap.p = el('p')); c.append(d);
+    const box = $('panel'); box.replaceChildren(); box.classList.remove('mini'); const gr = el('button', 'grip'); gr.setAttribute('aria-label', '설명 접기'); gr.onclick = () => { box.classList.toggle('mini'); layout(); if (!act?.chase) zoomFit(); }; const c = el('div', 'cap'), d = el('div'); d.append(cap.t = el('b'), cap.p = el('p')); c.append(d);
     if (voice) { const h = el('button', 'hear', '읽어 줘'); h.onclick = () => speak(capText); c.append(h); }
-    const top = el('div'), low = el('div'); box.append(top, c, low); cap.top = top; cap.low = low; cap.key = '';
+    const top = el('div'), low = el('div'); box.append(gr, top, c, low); cap.top = top; cap.low = low; cap.key = '';
   }
   const say = (t, p) => { const k = t + p; if (k === cap.key) return; cap.key = k; cap.t.textContent = t; cap.p.textContent = p; capText = `${t}. ${p}`; };
   const seg = (list, on, now = 0, where = cap.top) => { const s = el('div', 'seg'); const set = i => [...s.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); list.forEach((t, i) => { const b = el('button', '', t); b.onclick = () => { set(i); hush(); on(i); }; s.append(b); }); set(now); where.append(s); return s; };
@@ -93,7 +98,7 @@ export function makePlay(app) {
     let v = +value, play = !calm, rest = 0; const show = () => { b.innerHTML = play ? PAUSE : PLAY; b.setAttribute('aria-label', play ? '멈추기' : '움직이기'); }; show();
     i.oninput = () => { v = +i.value; if (play) { play = false; show(); } on(v); }; b.onclick = () => { play = !play; show(); };
     r.append(b, i); if (extra) { const e = el('button', 'pill', extra[0]); e.onclick = () => { play = false; show(); o.set(extra[1]()); }; r.append(e); } cap.low.append(r);
-    const o = { tick(dt) { if (!play) return; if (rest > 0) { rest -= dt; return; } const n = v + (max - min) * dt / secs; if (hold != null && v < hold && n >= hold) { v = hold; rest = 2.6; } else v = n > max ? min + (n - max) : n; i.value = v; on(v); }, set(x) { v = x; i.value = x; on(v); }, stop() { play = false; show(); }, get value() { return v; } };
+    const o = { tick(dt) { if (!play) return; if (rest > 0) { rest -= dt; return; } const n = v + (max - min) * dt / secs; if (hold != null && v < hold && n >= hold) { v = hold; rest = 2.6; } else v = n > max ? min + (n - max) : n; i.value = v; on(v); }, set(x) { v = x; i.value = x; on(v); }, stop() { play = false; show(); }, play() { play = !calm; show(); }, get value() { return v; } };
     on(v); return o;
   }
 
@@ -107,23 +112,26 @@ export function makePlay(app) {
   }
   function frameOn(r, ry, dir, at) { Object.assign(view, { r, ry }); if (dir) view.dir.set(...dir).normalize(); view.at.set(...(at || [0, 0, 0])); aim(); }
   function aim() { const d = dist(view.r, view.ry); cam.position.copy(view.dir).multiplyScalar(d).add(view.at); turn.target.copy(view.at); turn.minDistance = d * .35; turn.maxDistance = d * 2.2; cam.lookAt(view.at); }
+  function zoomFit() { const d = dist(view.r, view.ry), o = cam.position.clone().sub(turn.target).setLength(d); turn.minDistance = d * .35; turn.maxDistance = d * 2.2; cam.position.copy(turn.target).add(o); }
   addEventListener('resize', () => { if (P.busy) { layout(true); if (!act.chase) aim(); } });
 
   const ctx = { ...app, stage, cam, turn, planet, star, line, mark, say, seg, roll, slide, frameOn, layout, dist, lamp, fill, el, cap,
-    speak: () => speak(capText), eye: null, sizeNow: () => [W, H],
+    speak: () => speak(capText), read: speak, eye: null, sizeNow: () => [W, H],
     note: (t, cls) => { const s = el('small', cls, t); cap.low.append(s); return s; },
     go: (t, on) => { const b = el('button', 'wide hot', t); b.onclick = on; cap.low.append(b); return b; },
     look(kind, text) { // 동그란 창: 'gl' 은 3D, '2d' 는 그림, null 은 없음
       $('eye').hidden = !kind; if (!kind) return ctx.eye = null; $('eye').lastElementChild.textContent = text; const c = $('eye').querySelector('canvas'); c.style.visibility = kind === '2d' ? '' : 'hidden';
       if (kind === '2d') { ctx.eye = null; return c.getContext('2d'); }
-      const s = new THREE.Scene(); s.background = new THREE.Color(0x050a1e); ctx.eye = { scene: s, cam: eyeCam }; return ctx.eye; } };
+      const s = new THREE.Scene(); eyes.push(s); s.background = new THREE.Color(0x050a1e); ctx.eye = { scene: s, cam: eyeCam }; return ctx.eye; } };
 
+  const eyes = []; // 동그란 창의 장면도 나갈 때 함께 치워요
   function leave() {
     if (!act) return; act.end?.(); act = null; hush(); marks = []; balls = []; $('marks').replaceChildren(); ctx.look(null);
-    const seen = new Set(); [root].forEach(r => r.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.material) [].concat(o.material).forEach(m => m.dispose()); })); stage.remove(root); root = null;
+    const seen = new Set(); [root, ...eyes].forEach(r => r.traverse(o => { if (o.geometry && !seen.has(o.geometry)) { seen.add(o.geometry); o.geometry.dispose(); } if (o.isInstancedMesh) o.dispose(); if (o.material) [].concat(o.material).forEach(m => { if (m.map?.isCanvasTexture) m.map.dispose(); m.dispose(); }); })); eyes.length = 0; app.quality(1); stage.remove(root); root = null;
   }
   function start(id, arg) {
     if (id === 'quiz') { from = 'menu'; return quiz(); }
+    if (id === 'tour') { close(); setTimeout(app.tour, 60); return; }
     from = arg ? 'card' : 'menu'; opened(); leave(); $('sheet').hidden = true; P.busy = true; document.body.classList.add('playing');
     app.controls.enabled = false; turn.enabled = true; stage.add(sky); sky.position.set(0, 0, 0);
     root = new THREE.Group(); stage.add(root); lamp.position.set(5, 3, 5); lamp.intensity = 3.2; fill.intensity = .7; cam.fov = 40; cam.up.set(0, 1, 0); [W, H] = app.size();
@@ -135,18 +143,18 @@ export function makePlay(app) {
   const tmp = new V3();
   function draw(dt) {
     if (!act) return; clock += dt; act.tick?.(dt); if (turn.enabled && !act.chase) turn.update();
-    ox += (gx - ox) * Math.min(1, dt * 6); oy += (gy - oy) * Math.min(1, dt * 6); cam.setViewOffset(W, H, ox, oy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); stage.updateMatrixWorld(); sky.position.copy(cam.position);
+    ox += (gx - ox) * Math.min(1, dt * 6); oy += (gy - oy) * Math.min(1, dt * 6); cam.setViewOffset(W, H, ox, oy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); act.late?.(); stage.updateMatrixWorld(); sky.position.copy(cam.position);
     for (const o of balls) if (o.star) { o.mesh.material.uniforms.time.value = o.glow.material.uniforms.time.value = calm ? 0 : clock; } else { o.g.getWorldPosition(o.u.center.value); o.u.radius.value = o.r; o.u.ringN.value.set(0, 1, 0).transformDirection(o.axis.matrixWorld); }
     const taken = []; // shy: 자리가 겹치면 숨는 이름표
     for (const m of marks.some(m => m.shy) ? [...marks].sort((a, b) => (b.first || 0) - (a.first || 0)) : marks) { const p = typeof m.at === 'function' ? m.at(tmp) : tmp.copy(m.at); const far = p && p.distanceTo(cam.position); let ok = m.on && p && (p.project(cam), p.z < 1); const low = m.r ? m.r / far / Math.tan(cam.fov * Math.PI / 360) * H / 2 + 15 : 0, X = ok && (p.x + 1) * W / 2 + m.dx, Y = ok && (1 - p.y) * H / 2 + m.dy + low;
-      if (ok && m.shy) { const w = m.e.offsetWidth / 2 + 3; if (taken.some(([a, b, c]) => Math.abs(a - X) < w + c && Math.abs(b - Y) < 21)) ok = false; else taken.push([X, Y, w]); }
+      if (ok && m.shy) { const key = m.e.textContent + m.e.style.fontSize, w = (m.key === key ? m.w : (m.key = key, m.w = m.e.offsetWidth)) / 2 + 3; if (taken.some(([a, b, c]) => Math.abs(a - X) < w + c && Math.abs(b - Y) < 21)) ok = false; else taken.push([X, Y, w]); }
       m.e.style.opacity = ok ? 1 : 0; if (ok) m.e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`; }
     if (ctx.eye) { const old = renderer.getRenderTarget(); ctx.eye.scene.updateMatrixWorld(); renderer.setRenderTarget(eyeRT); renderer.render(ctx.eye.scene, ctx.eye.cam); renderer.setRenderTarget(old); }
     renderer.render(stage, cam); if (ctx.eye) { renderer.autoClear = false; renderer.render(hud, hudCam); renderer.autoClear = true; }
   }
 
   /* ---------- 열고 닫기 (휴대폰의 뒤로 단추도 돼요) ---------- */
-  function opened() { if (P.open) return; P.open = true; try { history.pushState({ play: 1 }, ''); } catch {} }
+  function opened() { app.stopTrip(); if (P.open) return; P.open = true; try { history.pushState({ play: 1 }, ''); } catch {} }
   function close(pop) { if (!P.open) return; P.open = false; exit(); hush(); $('sheet').hidden = true; if (!pop) try { if (history.state?.play) history.back(); } catch {} }
   function back() { hush(); if (P.busy) { exit(); from === 'menu' ? menu() : close(); } else if (screen === 'menu') close(); else menu(); }
   addEventListener('popstate', () => { if (P.open) close(true); });
@@ -157,8 +165,9 @@ export function makePlay(app) {
 
   function menu() {
     const b = sheet('menu', '우주 놀이'), t = el('div', 'tiles'), n = got.size;
-    const add = (id, name, sub, on, cls) => { const k = el('button', cls); k.append(icon(id), el('b', '', name), el('span', '', sub)); k.onclick = on; t.append(k); };
-    add('board', '도장판', `도장 ${n}개를 모았어요 (모두 ${ALL.length}개)`, board, 'first'); for (const [id, name, sub] of PLAYS) add(id, name, sub, () => start(id)); b.append(t);
+    const PIC = GROUPS.flatMap(g => g[1]);
+    const add = (id, name, sub, on, cls) => { if (PIC.includes(id)) { const k = el('button', 'pict' + (got.has(id) ? ' seen' : '')), p = el('i'), i = PIC.indexOf(id), d = el('div'); p.style.backgroundPosition = `${i % 4 / 3 * 100}% ${Math.floor(i / 4) / 3 * 100}%`; d.append(el('b', '', name), el('span', '', sub)); k.append(p, d); k.onclick = on; t.append(k); return; } const k = el('button', cls); k.append(icon(id), el('b', '', name), el('span', '', sub)); k.onclick = on; t.append(k); };
+    add('board', '도장판', `${n} / ${ALL.length}개`, board, 'half'); add('quiz', '우주 퀴즈', '별 다섯 개 모으기', () => start('quiz'), 'half'); for (const [g, ids] of GROUPS) { t.append(el('h3', '', g)); for (const id of ids) { const p = PLAYS.find(p => p[0] === id); add(id, p[1], p[2], () => start(id)); } } b.append(t);
   }
 
   /* ---------- 도장 ---------- */
@@ -226,6 +235,7 @@ export function makePlay(app) {
 
   // 천체 카드에 더해지는 단추
   P.chips = b => [...(b.id === 'sun' ? [['play:stars', '별 크기 대보기']] : []), ...(INSIDE[b.id] ? [['play:inside', '속 보기']] : []), ...(GRAV[b.id] ? [['play:weight', '몸무게 재기']] : []), ...(b.id === 'earth' ? [['play:day', '낮과 밤'], ['play:season', '계절']] : []), ...(b.id === 'moon' ? [['play:phase', '달 모양'], ['play:eclipse', '일식과 월식']] : [])];
-  Object.assign(P, { frame: draw, start, menu, close, stamp, board, quiz, act: () => act?.id, got: () => got, make });
+  P.shot = () => { if (!act) return; cam.setViewOffset(W, H, 0, 0, W, H); cam.updateProjectionMatrix(); act.late?.(); renderer.render(stage, cam); }; // 사진은 가운데에 맞춰 찍어요
+  Object.assign(P, { frame: draw, start, menu, close, stamp, board, quiz, act: () => act?.id, title: () => $('uititle').textContent, got: () => got, make });
   return P;
 }

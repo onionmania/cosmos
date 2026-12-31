@@ -1,6 +1,7 @@
 /* 우주 놀이 */
 body.playing #top,body.playing #dock,body.playing #tags,body.playing #hint{display:none}
-body.playing #snd{top:calc(12px + var(--st))}
+body.playing #snd{top:calc(12px + var(--st))}body.playing #cam{top:calc(12px + var(--st));right:64px}body.playing .side,body.playing #trip{display:none}
+#panel.mini>div:nth-of-type(1),#panel.mini small,#panel.mini dl,#panel.mini .cap p,#panel.mini .hear{display:none}#panel.mini .cap{min-height:0}
 #tabs #play{background:var(--hot);color:#2a0d00;border-color:transparent;font-weight:800;position:sticky;left:0;z-index:2;box-shadow:0 0 0 5px #02030a99}
 #ui{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
 body.playing #ui{display:block}
@@ -57,7 +58,12 @@ body.playing #ui{display:block}
 .tiles button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 10px;min-height:88px;padding:10px 12px;border-radius:22px;background:var(--panel);border:1.5px solid var(--line);text-align:left}
 .tiles svg{width:44px;height:44px;grid-row:span 2}
 .tiles b{font-size:17px;font-weight:800;line-height:1.2;align-self:end;word-break:keep-all}.tiles span{font-size:13px;line-height:1.25;color:var(--soft);align-self:start;font-weight:500;word-break:keep-all}
-.tiles .first{grid-column:1/-1;background:#2a2148;border-color:#6a57a8}
+.tiles .half{background:#2a2148;border-color:#6a57a8;min-height:72px}
+.tiles h3{grid-column:1/-1;margin:12px 0 0!important}
+.tiles .pict{display:block;padding:0;overflow:hidden;position:relative;transition:transform .15s}.tiles .pict:active{transform:scale(.97)}
+.pict i{display:block;aspect-ratio:16/10;background:#070b1e url(tex/plays.jpg) 0 0/400% auto}
+.pict div{padding:8px 12px 11px}.pict b,.pict span{display:block}
+.pict.seen::after{content:"";position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--hot) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%232a0d00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 10.5l3 3 6-7'/%3E%3C/svg%3E");box-shadow:0 0 0 3px #02030a66}
 .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:0 0 6px}.meter i{display:block;height:100%;border-radius:6px;background:var(--hot)}
 #sheet h3{margin:18px 0 6px;font-size:18px;font-weight:800;display:flex;gap:8px;align-items:baseline}#sheet h3 small{font-size:14px;font-weight:500;color:var(--soft)}#sheet h3 em{font-style:normal;font-size:14px;padding:2px 10px;border-radius:12px;background:var(--hot);color:#2a0d00}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:4px}
@@ -84,5 +90,10 @@ body.playing #toast{left:12px;transform:translate(0,-14px) scale(.9)}body.playin
 @media(max-width:480px){#toast{top:calc(66px + var(--st))}}
 #marks .pin{border:2.5px solid #fff;font-size:18px;font-weight:800;padding:5px 12px;border-radius:18px;background:#0b1030}
 
-.mini{display:block;width:26px;height:26px;margin-left:-5px}.mini svg{display:block;width:100%}
+.lune{display:block;width:26px;height:26px;margin-left:-5px}.lune svg{display:block;width:100%}
 .roll.fill{margin-left:0;margin-right:0;padding:0}.roll.fill button{flex:1;justify-content:center;padding:0 6px}
+#panel dl.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.playing #ui .bar{right:116px}#ui h2{white-space:nowrap}
+#panel .grip{margin:-10px 0 0;height:24px}
+.round:active,.seg button:active,.roll button:active,.wide:active{transform:scale(.96)}
+#trip:not([hidden])~#toast{top:calc(124px + var(--st))}

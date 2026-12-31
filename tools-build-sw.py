@@ -4,7 +4,7 @@
 import hashlib, os, re
 skip = {'sw.js', 'README.md', 'tools-build-sw.py', '.gitignore'}
 files = sorted(os.path.relpath(os.path.join(d, f)) for d, ds, fs in os.walk('.') if '.git' not in d for f in fs)
-files = [f for f in files if f not in skip]
+files = [f for f in files if f not in skip and not f.startswith('tools-')]
 h = hashlib.sha1()
 for f in files: h.update(f.encode()); h.update(open(f, 'rb').read())
 s = open('sw.js').read()

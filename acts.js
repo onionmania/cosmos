@@ -4,6 +4,7 @@ import { makeModels } from './models.js';
 import { makeHome } from './home.js';
 import { makeCraft } from './craft.js';
 import { galaxy } from './galaxy.js';
+import { life, hole, night, launch } from './acts2.js';
 import { LOOK, makeLooks } from './starlook.js';
 
 const RAD = Math.PI / 180, mixn = (a, b, t) => a + (b - a) * t, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -17,7 +18,7 @@ function rays(x, T, from, to, ys) { // 빛 알갱이가 흘러가는 화살표
   for (const [y, z] of ys) { const g = new T.Group(), s = new T.Mesh(new T.CapsuleGeometry(.026, L - .2, 6, 14), m), h = new T.Mesh(new T.ConeGeometry(.095, .27, 28), m); s.rotation.z = h.rotation.z = Math.PI / 2; h.position.x = -L / 2; s.position.x = .1; s.onBeforeRender = () => t.value = performance.now() / 1000 % 1000; g.add(s, h); g.position.set((from + to) / 2, y, z); x.root.add(g); }
 }
 
-const moonIcon = (el, deg) => { const e = el('span', 'mini'), k = Math.cos(deg * RAD), r = deg <= 180; e.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2b3566" stroke="#93a3dd"/><path d="M12 2A10 10 0 0 ${+r} 12 22A${Math.max(.01, Math.abs(k) * 10)} 10 0 0 ${+(r ? k < 0 : k > 0)} 12 2" fill="#fff3c8"/></svg>`; return e; };
+const moonIcon = (el, deg) => { const e = el('span', 'lune'), k = Math.cos(deg * RAD), r = deg <= 180; e.innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2b3566" stroke="#93a3dd"/><path d="M12 2A10 10 0 0 ${+r} 12 22A${Math.max(.01, Math.abs(k) * 10)} 10 0 0 ${+(r ? k < 0 : k > 0)} 12 2" fill="#fff3c8"/></svg>`; return e; };
 
 /* ---------- 달의 나이: 해와 달 사이 각도(도) ---------- */
 export function moonAngle(d) { // d: 2000-01-01 12시부터 지난 날
@@ -27,7 +28,7 @@ export function moonAngle(d) { // d: 2000-01-01 12시부터 지난 날
 
 const CRISP = { crisp: 1 }; // 밝은 쪽은 더 밝게, 어두운 쪽은 더 어둡게
 export const ACTS = {
-  galaxy,
+  galaxy, life, hole, night, launch,
   /* ---------- 일식과 월식 ---------- */
   eclipse(x) {
     const T = x.THREE, R = 3.6, at = new T.Vector3(-1.7, 0, 0); let lunar = false, ctl;

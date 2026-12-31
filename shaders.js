@@ -10,7 +10,7 @@ float fbm(vec3 p){return .5*n3(p)+.25*n3(p*2.1)+.125*n3(p*4.3)+.0625*n3(p*8.7);}
 
 export const planet = { vertexShader: VERT, fragmentShader: `
 uniform sampler2D map, clouds, night, ring, veil; uniform float veilK;
-uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift; uniform vec4 detail; // detail: 거친 정도, 구덩이, 촘촘함
+uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift, gas, time; uniform vec4 detail; // detail: 거친 정도, 구덩이, 촘촘함
 varying vec2 vUv; varying vec3 vN, vP, vL;
 ${NOISE}
 float pits(vec3 p){ // 크기가 제각각인 구덩이: 가운데는 움푹, 둘레는 볼록
@@ -22,6 +22,12 @@ float lum(vec2 u){return dot(texture2D(map,u).rgb,vec3(.33));}
 void main(){
   vec3 N=normalize(vN), V=normalize(cameraPosition-vP), G=N;
   vec3 c=texture2D(map,vUv).rgb;
+  if(gas>0.){ // 가스 행성: 띠마다 다른 빠르기로 흐르고, 소용돌이가 천천히 꿈틀거려요
+    float lat=vL.y, z=sin(lat*21.)*.6+sin(lat*47.+1.)*.4, cy=sqrt(max(1.-lat*lat,.02)); vec3 q=vL*vec3(9.,26.,9.); float n1=n3(q+vec3(0.,0.,time*.05))-.5, n2=n3(q*1.7+vec3(time*.04,5.,0.))-.5;
+    vec2 fl=vec2(z*.012+n1*.013,n2*.007)*gas; float p0=fract(time*.035), p1=fract(time*.035+.5), w=abs(p0*2.-1.);
+    vec2 gx=dFdx(vUv), gy=dFdy(vUv); c=mix(textureGrad(map,vUv+fl*(p0-.5),gx,gy).rgb,textureGrad(map,vUv+fl*(p1-.5),gx,gy).rgb,w);
+    float px=length(fwidth(vL)), a=atan(vL.z,vL.x), e=smoothstep(.03,.006,px); if(e>0.){ vec3 s=vec3(vL.x/cy*5.,lat*70.+n1*5.,vL.z/cy*5.); float f=fbm(s+vec3(time*.03,0.,0.)), g2=fbm(vec3(vL.x*30.+n2*9.,lat*120.+n1*12.,vL.z*30.)); c*=1.+gas*e*((f-.47)*.34+(g2-.47)*.2*smoothstep(.012,.003,px)); }
+  }
   if(bump>0.){ // 사진의 밝기로 울퉁불퉁한 느낌
     vec3 dx=dFdx(vP), dy=dFdy(vP); float b=lum(vUv);
     float bx=lum(vUv+dFdx(vUv))-b, by=lum(vUv+dFdy(vUv))-b;
@@ -55,6 +61,9 @@ void main(){
     vec3 ni=texture2D(night,vUv).rgb; ni=max(ni-vec3(.012,.012,.03),0.);
     col+=ni*vec3(3.2,2.4,1.5)*(1.-smoothstep(-.15,.08,g))*(1.-cl*.7);
   }
+  if(isEarth>.5){ // 오로라: 밤인 쪽 극지방 둘레의 초록 커튼
+    vec3 mp=normalize(vec3(.05,.985,-.16)); float ad=acos(clamp(abs(dot(vL,mp)),0.,1.)), az=atan(vL.z,vL.x), wv=n3(vec3(cos(az)*4.,sin(az)*4.,time*.12))-.5; float cur=n3(vec3(cos(az)*26.,sin(az)*26.,time*.35)), rg=(ad-.36-wv*.1)/.05; float au=exp(-rg*rg)*(.3+1.1*cur)+.4*exp(-pow((rg-1.5)/.7,2.))*cur*cur; float gz=pow(1.-max(dot(G,V),0.),1.5);
+    col+=mix(vec3(.08,.95,.42),vec3(.55,.2,.8),smoothstep(-.4,-1.4,rg)*.7)*au*(1.-smoothstep(-.28,-.02,g))*(.5+1.1*gz); }
   float rim=pow(1.-max(dot(G,V),0.),2.6);
   col=mix(col, air*day*1.1, clamp(rim*airK*.75,0.,.85));
   gl_FragColor=vec4(col,1.);
@@ -104,6 +113,14 @@ void main(){
   float s=smoothstep(.5,.68,fbm(vec3(d*2.6,time*.018))), arch=smoothstep(.42,.62,fbm(vec3(d*17.+e*2.5,e*9.-time*.1))); // 홍염
   float p=s*arch*smoothstep(.34,.0,e)*exp(-e*5.)*smoothstep(.6,2.2,k);
   vec3 C=mix(vec3(1.,.32,.06),vec3(1.,.72,.36),exp(-e*3.))*f+vec3(1.,.3,.07)*p*1.3; float A=max(C.r,.0001); gl_FragColor=vec4(C/A,A*o);
+  #include <colorspace_fragment>
+}`};
+
+// 위성에서 뿜어 나오는 물줄기와 화산 연기: 원뿔 모양 커튼
+export const spout = { vertexShader:`varying float v,see; varying vec3 n,w,o; void main(){ v=uv.y; vec3 c=modelMatrix[3].xyz; see=1.-smoothstep(.3,.72,dot(normalize(modelMatrix[1].xyz),normalize(cameraPosition-c))); o=position; vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; n=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*p; }`, fragmentShader:`
+varying float v,see; varying vec3 n,w,o; uniform vec3 col,light; uniform float time,k,round; ${NOISE}
+void main(){ float e=pow(abs(dot(normalize(n),normalize(cameraPosition-w))),1.4), a=atan(o.z,o.x), h2=v; float s=.35+.95*n3(vec3(cos(a)*5.,sin(a)*5.,h2*5.-time*1.1)); float f=round>.5?smoothstep(0.,.12,h2)*(.35+.9*smoothstep(.45,.95,h2))*smoothstep(1.,.94,h2):pow(1.-h2,1.5)*smoothstep(0.,.03,h2);
+  gl_FragColor=vec4(col,e*s*f*k*see);
   #include <colorspace_fragment>
 }`};
 

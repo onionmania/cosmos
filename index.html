@@ -62,6 +62,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #spd[data-lv="1"] s:nth-child(-n+1),#spd[data-lv="2"] s:nth-child(-n+2),#spd[data-lv="3"] s{background:#fff}
 #spd[data-lv="0"]{color:var(--soft)}
 .pill[aria-pressed=true]{background:var(--ink);color:#0b1030;border-color:var(--ink)}
+#cam{position:fixed;right:62px;top:calc(64px + var(--st));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}
+#cam svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.side{position:fixed;top:0;z-index:1;width:46px;height:64px;margin-top:-32px;border-radius:23px;background:#141a38b8;border:1.5px solid var(--line);display:grid;place-items:center}
+.side svg{width:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.side:active,#cam:active,#snd:active,.pill:active,.chip:active,#pick button:active{transform:scale(.94)}
+#prev{left:8px}#next{right:8px}
+#trip{position:fixed;left:12px;top:calc(62px + var(--st));z-index:2;display:flex;align-items:center;gap:10px;padding:5px 5px 5px 16px;border-radius:26px;background:var(--panel);border:1.5px solid var(--hot);white-space:nowrap;font-weight:700}
+#trip button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--hot);color:#2a0d00}
+#snap{padding:14px;border:1.5px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);max-width:min(440px,calc(100vw - 28px))}
+#snap::backdrop{background:#000c}#snap img{display:block;max-width:100%;max-height:58vh;margin:0 auto 12px;border-radius:14px;border:5px solid #fff}
+#snap p{margin:0 0 10px;text-align:center;font-size:15px;color:var(--soft);word-break:keep-all}#snap div{display:flex;gap:8px}#snap div>*{flex:1;min-height:48px;padding:0 8px;border-radius:24px;background:var(--ink);color:#0b1030;font-weight:700;display:grid;place-items:center;text-decoration:none}#snap div>.hot{background:var(--hot);color:#2a0d00}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}#flash.on{animation:fl .45s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 #hint{position:fixed;left:50%;top:calc(116px + var(--st));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:20px;background:var(--panel);text-align:center;word-break:keep-all;pointer-events:none;transition:opacity .6s;font-size:16px}
 #date{white-space:nowrap}
 #snd{position:fixed;right:12px;top:calc(64px + var(--st));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);font-size:19px;line-height:1}
@@ -81,12 +93,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 <button id="snd"></button>
+<button id="cam" aria-label="사진 찍기"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button class="side" id="prev" aria-label="앞 천체 보기" hidden><svg viewBox="0 0 20 20"><path d="M12 3L5 10l7 7"/></svg></button>
+<button class="side" id="next" aria-label="다음 천체 보기" hidden><svg viewBox="0 0 20 20"><path d="M8 3l7 7-7 7"/></svg></button>
+<div id="trip" hidden><span></span><button>그만하기</button></div><div id="flash"></div>
+<dialog id="snap" aria-label="찍은 사진"><img alt="방금 찍은 우주 사진"><p>찰칵! 멋진 우주 사진이에요.</p><div><a class="hot" download="space.png">저장하기</a><button id="send" hidden>보내기</button><button id="shut">닫기</button></div></dialog>
 <div id="hint" role="status" hidden></div>
 
 <style>
 #dock{position:fixed;left:0;right:0;bottom:0;padding-bottom:var(--sb);pointer-events:none}
 #dock>*{pointer-events:auto}
 #card{margin:0 12px 8px;padding:14px 16px 15px;border-radius:24px;background:var(--panel);border:1.5px solid var(--line)}
+#card{touch-action:pan-x;transition:transform .25s}
+.grip{display:block;width:100%;height:26px;margin:-12px 0 -2px;padding:0}.grip::before{content:"";display:block;width:44px;height:5px;margin:0 auto;border-radius:3px;background:#6674b4}
+#card.mini .def,#card.mini #text,#card.mini dl,#card.mini #moons,#card.mini #links{display:none}#card.mini{padding-bottom:10px}
+#say2{flex:none;display:none;min-height:44px;padding:0 13px;border-radius:22px;background:var(--hot);color:#2a0d00}#card.mini #say2{display:block}#card.mini #say2[hidden]{display:none}
 #card header{display:flex;align-items:center;gap:8px}
 #card h2{margin:0;font-size:30px;font-weight:800;line-height:1.05;white-space:nowrap}
 #card u{flex:1}
@@ -140,12 +161,14 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
 #pick [aria-pressed=true]{background:var(--ink);color:#0b1030}
 @media(min-width:760px){#card{position:absolute;left:16px;bottom:calc(152px + var(--sb));width:360px;margin:0}}
 @media(max-height:700px){#moons{display:none}#card{padding:10px 16px 12px}#card p{font-size:16px;margin:4px 0 7px}#card h2{font-size:26px}}
+@media(min-width:760px) and (max-height:620px){#card:not([hidden])~#tabs{display:none}#card{bottom:calc(92px + var(--sb));max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:none;touch-action:pan-x pan-y}#card::-webkit-scrollbar{display:none}}
 @media(max-height:560px){#card p{font-size:16px;margin:4px 0 8px}#card h2{font-size:25px}}
 </style>
 <div id="dock">
   <section id="card" hidden aria-live="polite">
+    <button class="grip" id="fold" aria-label="설명 접기"></button>
     <header><h2 id="name"></h2><span id="cat"></span><u></u>
-    <button id="close" aria-label="닫기"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
+    <button id="say2" hidden>읽어 줘</button><button id="close" aria-label="닫기"><svg viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15"/></svg></button></header>
     <div class="def"><span id="def"></span><button id="say" hidden>읽어 줘</button></div>
     <p id="text"></p><dl id="facts"></dl><dl id="phys"></dl>
     <div id="moons"></div><div id="links"></div>
@@ -157,7 +180,8 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
   <h2>사진 출처와 알아 둘 점</h2>
   <p>태양, 여덟 행성, 달, 별하늘: <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>, CC BY 4.0. 크기를 줄여 썼어요.</p>
   <p>위성, 왜소행성, 소행성, 혜성, 금성 구름: <a href="https://github.com/CelestiaProject/CelestiaContent">Celestia 프로젝트</a>. NASA, JPL, USGS, ESA 자료를 바탕으로 Askaniy Anpilogov, ItzImcool, AstroChara, cubicApocalypse, John van Vliet, Björn Jónsson, Paul Schenk, Philip Stooke 등이 만들었어요. 파일마다 CC0, CC BY, CC BY-SA, GPL 이용 조건이 달라요. 명왕성과 카론은 CC BY-NC-SA 3.0이라 상업적으로 쓸 수 없어요. 밝기와 색을 보기 좋게 바꿨어요.</p>
-  <p>하우메아, 마케마케, 에리스는 가까이서 찍은 사진이 아직 없어서 상상한 모습이에요. 핼리 혜성에는 다른 혜성(67P)의 표면을 썼어요. 명왕성, 카론, 트리톤과 천왕성 위성들은 탐사선이 찍지 못한 곳을 비슷한 무늬로 채웠어요.</p>
+  <p>별자리의 별과 선: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD 3-Clause). 배경음악: Pixabay의 liecio, u_7hpxkdroz2. 탐사선과 우주 비행사 모형: NASA 3D Resources.</p>
+  <p>하우메아, 마케마케, 에리스는 가까이서 찍은 사진이 아직 없어서 상상한 모습이에요. 핼리 혜성에는 다른 혜성(67P)의 표면을 썼어요. 명왕성, 카론, 트리톤, 프로테우스와 천왕성 위성들은 탐사선이 찍지 못한 곳을 비슷한 무늬로 채웠어요. 히페리온, 에로스, 베누의 울퉁불퉁한 모양은 사진을 보고 흉내 낸 거예요. 이오의 화산 연기와 엔셀라두스의 물줄기는 잘 보이게 키웠어요.</p>
   <p>전체 화면의 크기와 거리는 보기 좋게 줄였어요. 진짜 크기는 크기 대보기에서 볼 수 있어요. 위성이 도는 빠르기도 눈으로 볼 수 있게 늦췄어요. "진짜 그대로"에서는 행성 거리와 도는 빠르기가 진짜예요. 위성까지의 거리는 어디서나 화면용이고, 명왕성은 하트가 잘 보이게 세워 두었어요.</p>
   <h2 id="howto">앱으로 설치하기</h2>
   <p id="howtext"></p>
