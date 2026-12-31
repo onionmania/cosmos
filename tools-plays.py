@@ -4,15 +4,16 @@ import io, re, subprocess, sys, time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 W, H = 400, 250
-src = open('play-data.js').read(); ids = re.findall(r"'(\w+)'", ''.join(re.findall(r"\[[^\[\]]*\]", re.search(r'GROUPS = \[(.*?)\];\n', src, re.S)[1].replace("'여행 떠나기'", '').replace("'지구와 달'", '').replace("'행성 탐구'", '').replace("'별과 은하'", ''))))
+src = open('play-data.js').read(); ids = re.findall(r"'(\w+)'", ' '.join(re.findall(r"\['[^']+', \[([^\]]*)\]", re.search(r'GROUPS = \[(.*?)\];\n', src, re.S)[1])))
 q = "const q=t=>[...document.querySelectorAll('.roll button,.seg button,.wide')].find(b=>b.textContent.includes(t)).click();const R=()=>dispatchEvent(new Event('resize'));"
-CROP = {'day': (.47, .57, .7), 'season': (.42, .57, .74), 'phase': (.52, .46, .96), 'eclipse': (.47, .56, .72), 'travel': (.52, .5, .8), 'stars': (.5, .5, .95), 'inside': (.5, .5, .95), 'tour': (.5, .46, .9), 'weight': (.5, .56, .85)} # 자를 자리 (가운데 x, y, 너비)
+CROP = {'reuse': (.5, .5, .8), 'air': (.5, .45, 1), 'sats': (.5, .5, .85), 'day': (.47, .57, .7), 'season': (.42, .57, .74), 'phase': (.52, .46, .96), 'eclipse': (.47, .56, .72), 'travel': (.52, .5, .8), 'stars': (.5, .5, .95), 'inside': (.5, .5, .95), 'tour': (.5, .46, .9), 'weight': (.5, .56, .85)} # 자를 자리 (가운데 x, y, 너비)
 SHOT = {  # 장면마다 보기 좋은 순간: (단추를 누르는 코드, 그다음 움직일 장면 수)
     'tour': ("space.play.close();space.visit('saturn');document.getElementById('card').hidden=true;R()", 110), 'travel': ("q('로켓');R();q('출발!')", 52), 'launch': ("q('발사!')", 128), 'probe': ("", 6), 'day': ("const r=document.querySelector('.run input');r.value=16.4;r.oninput();R()", 3),
     'season': ("q('겨울');R()", 4), 'phase': ("q('초승달');R()", 4), 'eclipse': ("const r=document.querySelector('.run input');r.value=0;r.oninput();R()", 3), 'inside': ("R();q('외핵')", 12), 'weight': ("R()", 22),
-    'night': ("q('오리온');R()", 40), 'stars': ("q('베텔');R()", 60), 'life': ("q('초신성');R()", 70), 'hole': ("R()", 30), 'galaxy': ("R()", 8)}
+    'night': ("q('오리온');R()", 40), 'stars': ("q('베텔');R()", 60), 'life': ("q('초신성');R()", 70), 'hole': ("R()", 30), 'galaxy': ("R()", 8),
+    'reuse': ("const c=[...document.querySelectorAll('.roll button')].find(b=>b.textContent=='착륙!');c.click();R()", 60), 'air': ("q('열권');R()", 60), 'sats': ("q('GPS');R()", 30)}
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8792'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-sheet = Image.new('RGB', (W * 4, H * 4), (7, 11, 30))
+sheet = Image.new('RGB', (W * 4, H * ((len(ids) + 3) // 4)), (7, 11, 30))
 try:
     with sync_playwright() as pw:
         b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']); p = b.new_page(viewport={'width': 640, 'height': 560}, service_workers='block'); p.add_init_script('window.hold=true'); p.goto('http://localhost:8792/'); p.wait_for_function('window.full', timeout=120000)

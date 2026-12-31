@@ -142,6 +142,6 @@ export function makeCraft(T, renderer) {
     preload: id => FILE[id] && read(id).catch(() => {}),
     /** 모형을 만들어 put 에 넘겨요. 파일을 읽는 동안은 wait(true) */
     get(id, put, wait) { if (!FILE[id]) return put(id === 'danuri' ? danuri() : plane()); if (done.has(id)) return put(dress(id, done.get(id))); wait?.(true); read(id).then(q => { wait?.(false); put(dress(id, q)); }, () => { wait?.(false); put(old[id]()); }); },
-    env, mars, land, LAND, plume,
+    env, mars, land, LAND, plume, kit: { art, mat, gold, mesh, box, cyl, turn, G, rod, lathe, canvas },
   };
 }
