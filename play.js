@@ -50,13 +50,13 @@ export function makePlay(app) {
 
   // 태양계 화면과 같은 그림으로 천체를 하나 만들어요. shade: 다른 천체의 그림자
   const SHADE = S.planet.fragmentShader
-    .replace('uniform sampler2D map,', 'uniform vec4 occ; uniform vec2 occK; uniform vec3 occC; uniform sampler2D map,')
-    .replace('  gl_FragColor=', '  if(occ.w>0.){ vec3 oq=occ.xyz-vP; float ot=dot(oq,light); if(ot>0.){ float oc=1.-smoothstep(occK.x,occK.y,length(oq-ot*light)/occ.w); col=mix(col,c*occC*(diff*.9+.1),oc); } }\n  gl_FragColor=');
-  function planet(id, r, { shade, tilt, sun = new V3(1, 0, 0), geo } = {}) {
+    .replace('uniform sampler2D map,', 'uniform float crisp; uniform vec4 occ; uniform vec2 occK; uniform vec3 occC; uniform sampler2D map,')
+    .replace('  gl_FragColor=', '  if(occ.w>0.){ vec3 oq=occ.xyz-vP; float ot=dot(oq,light); if(ot>0.){ float oc=1.-smoothstep(occK.x,occK.y,length(oq-ot*light)/occ.w); col=mix(col,c*occC*(diff*.9+.1),oc); } }\n  if(crisp>0.) col=mix(col,c*mix(vec3(.006,.008,.018),vec3(1.62,1.56,1.42)*(.62+.5*diff),smoothstep(-.025,.07,dot(G,light))),crisp);\n  gl_FragColor=');
+  function planet(id, r, { shade, tilt, sun = new V3(1, 0, 0), geo, crisp = 0 } = {}) {
     const b = by[id], g = new THREE.Group(), axis = new THREE.Group(), u = {};
     if (id === 'sun') return star(r);
     for (const k in b.u) { const v = b.u[k].value; u[k] = { value: v && v.clone && !v.isTexture ? v.clone() : v }; }
-    Object.assign(u, { occ: { value: new THREE.Vector4(0, 0, 0, 0) }, occK: { value: new THREE.Vector2(...(shade?.k || [.9, 1.1])) }, occC: { value: new THREE.Color(...(shade?.c || [0, 0, 0])) } });
+    Object.assign(u, { occ: { value: new THREE.Vector4(0, 0, 0, 0) }, occK: { value: new THREE.Vector2(...(shade?.k || [.9, 1.1])) }, occC: { value: new THREE.Color(...(shade?.c || [0, 0, 0])) }, crisp: { value: crisp } });
     u.light.value = sun; u.radius.value = r; if (b.veil != null && id === 'venus') u.veilK.value = 1;
     const mat = new THREE.ShaderMaterial({ ...S.planet, fragmentShader: SHADE, uniforms: u });
     const mesh = new THREE.Mesh(geo || new THREE.SphereGeometry(1, 96, 64), mat); axis.rotation.z = -(tilt ?? 0) * Math.PI / 180; axis.add(mesh); g.add(axis); g.scale.setScalar(r);
@@ -71,7 +71,7 @@ export function makePlay(app) {
     glow.frustumCulled = false; mesh.scale.setScalar(r); g.add(mesh, glow); const o = { g, mesh, glow, r, id: 'sun', axis: mesh, star: true }; balls.push(o); return o;
   }
   const line = (pts, color, opacity = 1) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color, transparent: opacity < 1, opacity }));
-  function mark(text, at, { dy = 0, big, dx = 0, r = 0 } = {}) { const e = el('span', big ? 'big' : '', text); $('marks').append(e); const m = { e, at, dx, dy, r, on: true }; marks.push(m); return m; }
+  function mark(text, at, { dy = 0, big, dx = 0, r = 0, shy } = {}) { const e = el('span', big ? 'big' : '', text); $('marks').append(e); const m = { e, at, dx, dy, r, shy, on: true }; marks.push(m); return m; }
 
   /* ---------- 아래 설명판 ---------- */
   const cap = {}; let capText = '';
@@ -83,9 +83,9 @@ export function makePlay(app) {
   const say = (t, p) => { const k = t + p; if (k === cap.key) return; cap.key = k; cap.t.textContent = t; cap.p.textContent = p; capText = `${t}. ${p}`; };
   const seg = (list, on, now = 0, where = cap.top) => { const s = el('div', 'seg'); const set = i => [...s.children].forEach((b, j) => b.setAttribute('aria-pressed', i === j)); list.forEach((t, i) => { const b = el('button', '', t); b.onclick = () => { set(i); hush(); on(i); }; s.append(b); }); set(now); where.append(s); return s; };
   const roll = (list, on, now = 0, where = cap.top) => { // [글, 그림 번호나 색]
-    const s = el('div', 'roll'); let cur = now; const set = i => [...s.children].forEach((b, j) => { b.setAttribute('aria-pressed', i === j); if (i === j) { const l = b.offsetLeft - s.clientWidth / 2 + b.offsetWidth / 2; s.scrollTo({ left: l, behavior: calm ? 'auto' : 'smooth' }); } });
+    const s = el('div', 'roll'); let cur = now; const set = i => [...s.children].forEach((b, j) => { const was = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', i === j); if (i === j && !was) { const l = b.offsetLeft - s.clientWidth / 2 + b.offsetWidth / 2; s.scrollTo({ left: l, behavior: calm ? 'auto' : 'smooth' }); } });
     list.forEach(([t, p], i) => { const b = el('button', by[p] ? 'pic' : ''); if (by[p]) b.append(thumb(by[p])); else if (p) { const d = el('span', 'dot'); d.style.background = p; b.append(d); } b.append(t); b.onclick = () => { set(cur = i); hush(); on(i); }; s.append(b); });
-    where.append(s); requestAnimationFrame(() => set(cur)); set(now); return { box: s, set };
+    where.append(s); set(now); requestAnimationFrame(() => { [...s.children].forEach(b => b.removeAttribute('aria-pressed')); set(cur); }); return { box: s, set };
   };
   // 저절로 움직이다가 손을 대면 따라 움직이는 막대
   function slide({ min, max, value, label, secs = 12, on, extra, hold }) {
@@ -137,7 +137,10 @@ export function makePlay(app) {
     if (!act) return; clock += dt; act.tick?.(dt); if (turn.enabled && !act.chase) turn.update();
     ox += (gx - ox) * Math.min(1, dt * 6); oy += (gy - oy) * Math.min(1, dt * 6); cam.setViewOffset(W, H, ox, oy, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); stage.updateMatrixWorld(); sky.position.copy(cam.position);
     for (const o of balls) if (o.star) { o.mesh.material.uniforms.time.value = o.glow.material.uniforms.time.value = calm ? 0 : clock; } else { o.g.getWorldPosition(o.u.center.value); o.u.radius.value = o.r; o.u.ringN.value.set(0, 1, 0).transformDirection(o.axis.matrixWorld); }
-    for (const m of marks) { const p = typeof m.at === 'function' ? m.at(tmp) : tmp.copy(m.at); const far = p && p.distanceTo(cam.position), ok = m.on && p && (p.project(cam), p.z < 1), low = m.r ? m.r / far / Math.tan(cam.fov * Math.PI / 360) * H / 2 + 15 : 0; m.e.style.opacity = ok ? 1 : 0; if (ok) m.e.style.transform = `translate(${((p.x + 1) * W / 2 + m.dx).toFixed(1)}px,${((1 - p.y) * H / 2 + m.dy + low).toFixed(1)}px) translate(-50%,-50%)`; }
+    const taken = []; // shy: 자리가 겹치면 숨는 이름표
+    for (const m of marks.some(m => m.shy) ? [...marks].sort((a, b) => (b.first || 0) - (a.first || 0)) : marks) { const p = typeof m.at === 'function' ? m.at(tmp) : tmp.copy(m.at); const far = p && p.distanceTo(cam.position); let ok = m.on && p && (p.project(cam), p.z < 1); const low = m.r ? m.r / far / Math.tan(cam.fov * Math.PI / 360) * H / 2 + 15 : 0, X = ok && (p.x + 1) * W / 2 + m.dx, Y = ok && (1 - p.y) * H / 2 + m.dy + low;
+      if (ok && m.shy) { const w = m.e.offsetWidth / 2 + 3; if (taken.some(([a, b, c]) => Math.abs(a - X) < w + c && Math.abs(b - Y) < 21)) ok = false; else taken.push([X, Y, w]); }
+      m.e.style.opacity = ok ? 1 : 0; if (ok) m.e.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) translate(-50%,-50%)`; }
     if (ctx.eye) { const old = renderer.getRenderTarget(); ctx.eye.scene.updateMatrixWorld(); renderer.setRenderTarget(eyeRT); renderer.render(ctx.eye.scene, ctx.eye.cam); renderer.setRenderTarget(old); }
     renderer.render(stage, cam); if (ctx.eye) { renderer.autoClear = false; renderer.render(hud, hudCam); renderer.autoClear = true; }
   }

@@ -83,3 +83,6 @@ body.playing #toast{left:12px;transform:translate(0,-14px) scale(.9)}body.playin
 #toast svg{width:38px;height:38px}#toast small{display:block;font-size:13px;font-weight:600}#toast div{line-height:1.2}
 @media(max-width:480px){#toast{top:calc(66px + var(--st))}}
 #marks .pin{border:2.5px solid #fff;font-size:18px;font-weight:800;padding:5px 12px;border-radius:18px;background:#0b1030}
+
+.mini{display:block;width:26px;height:26px;margin-left:-5px}.mini svg{display:block;width:100%}
+.roll.fill{margin-left:0;margin-right:0;padding:0}.roll.fill button{flex:1;justify-content:center;padding:0 6px}
