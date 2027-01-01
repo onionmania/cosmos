@@ -10,7 +10,8 @@ float fbm(vec3 p){return .5*n3(p)+.25*n3(p*2.1)+.125*n3(p*4.3)+.0625*n3(p*8.7);}
 
 export const planet = { vertexShader: VERT, fragmentShader: `
 uniform sampler2D map, clouds, night, ring, veil; uniform float veilK;
-uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift, gas, time; uniform vec4 detail; // detail: 거친 정도, 구덩이, 촘촘함
+uniform vec3 light, air, center, ringN; uniform float airK, bump, radius, isEarth, hasRing, shift, gas, time, hush, fill; uniform vec4 detail; // hush: 어둡게(0~1), fill: 그늘까지 밝게
+ // detail: 거친 정도, 구덩이, 촘촘함
 varying vec2 vUv; varying vec3 vN, vP, vL;
 ${NOISE}
 float pits(vec3 p){ // 크기가 제각각인 구덩이: 가운데는 움푹, 둘레는 볼록
@@ -66,39 +67,39 @@ void main(){
     col+=mix(vec3(.08,.95,.42),vec3(.55,.2,.8),smoothstep(-.4,-1.4,rg)*.7)*au*(1.-smoothstep(-.28,-.02,g))*(.5+1.1*gz); }
   float rim=pow(1.-max(dot(G,V),0.),2.6);
   col=mix(col, air*day*1.1, clamp(rim*airK*.75,0.,.85));
-  gl_FragColor=vec4(col,1.);
+  gl_FragColor=vec4(col*(1.-hush)+c*fill,1.);
   #include <colorspace_fragment>
 }`};
 
 export const halo = { vertexShader: VERT, fragmentShader: `
-uniform vec3 light, air, center; uniform float airK, radius, outer; varying vec3 vP, vN; varying vec2 vUv;
+uniform vec3 light, air, center; uniform float airK, radius, outer, hush; varying vec3 vP, vN; varying vec2 vUv;
 void main(){ // 시선이 행성 가장자리를 스치는 높이로 대기 빛을 계산
   vec3 D=normalize(vP-cameraPosition), q=center-cameraPosition; float t=dot(q,D);
   vec3 p=cameraPosition+D*t-center; float a=1.-clamp((length(p)/radius-1.)/(outer-1.),0.,1.);
   float day=smoothstep(-.35,.45,dot(normalize(p),light));
-  gl_FragColor=vec4(air,a*a*a*day*airK*.75);
+  gl_FragColor=vec4(air,a*a*a*day*airK*.75*(1.-hush));
   #include <colorspace_fragment>
 }`};
 
 export const ringS = { vertexShader: VERT, fragmentShader: `
-uniform sampler2D map; uniform vec3 light, center; uniform float radius; varying vec3 vP, vN; varying vec2 vUv;
+uniform sampler2D map; uniform vec3 light, center; uniform float radius, hush; varying vec3 vP, vN; varying vec2 vUv;
 void main(){
   float u=(length(vP-center)/radius-1.2)/1.1; vec4 c=texture2D(map,vec2(u,.5)); float fw=fwidth(u);
   float g1=sin(u*620.+sin(u*97.)*3.)*smoothstep(.006,.001,fw), g2=sin(u*1900.+sin(u*311.)*4.)*smoothstep(.002,.0004,fw); c.rgb*=1.+.13*g1+.1*g2; c.a*=1.-.1*max(g1,0.);
   vec3 q=vP-center; float t=dot(q,light); float d=length(q-t*light)/radius;
   float sh=t<0.?smoothstep(.96,1.03,d):1.;
-  gl_FragColor=vec4(c.rgb*(vec3(1.75,1.55,1.25)*sh+.02),c.a*smoothstep(0.,.03,u)*smoothstep(1.,.97,u));
+  gl_FragColor=vec4(c.rgb*(vec3(1.75,1.55,1.25)*sh+.02)*(1.-hush),c.a*smoothstep(0.,.03,u)*smoothstep(1.,.97,u));
   #include <colorspace_fragment>
 }`};
 
 export const sun = { vertexShader: VERT, fragmentShader: `
-uniform sampler2D map; uniform float time; varying vec2 vUv; varying vec3 vN,vP,vL; ${NOISE}
+uniform sampler2D map; uniform float time, hush; varying vec2 vUv; varying vec3 vN,vP,vL; ${NOISE}
 void main(){
   float a=fbm(vL*7.+vec3(0.,time*.05,time*.04)), b=fbm(vL*22.+a*3.-vec3(time*.07));
   vec3 c=texture2D(map,vUv+vec2(a-.45,b-.45)*.012).rgb;
   float m=max(dot(normalize(vN),normalize(cameraPosition-vP)),0.);
   c=c*(.75+.9*b)+vec3(1.,.42,.08)*smoothstep(.45,.75,b)*.5;
-  c+=vec3(1.,.55,.18)*pow(1.-m,2.2)*.75; c*=1.25;
+  c+=vec3(1.,.55,.18)*pow(1.-m,2.2)*.75; c*=1.25*(1.-hush);
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
 }`};
@@ -149,8 +150,8 @@ void main(){ float a=fbm(vO*cell+vec3(0.,time*.05,time*.04)), b=fbm(vO*cell*3.1+
 
 // 천왕성과 해왕성의 가느다란 고리들: b 의 [거리, 굵기, 밝기]
 export const thin = { vertexShader: VERT, fragmentShader: `
-uniform vec3 light, center, b[9]; uniform float radius; uniform vec3 col; varying vec3 vP;
+uniform vec3 light, center, b[9]; uniform float radius, hush; uniform vec3 col; varying vec3 vP;
 void main(){ vec3 q=vP-center; float r=length(q)/radius, w=fwidth(r)*.7, a=0.; for(int i=0;i<9;i++) if(b[i].z>0.){ float h=max(b[i].y,w); a=max(a,b[i].z*min(1.,b[i].y/w)*smoothstep(h,h*.35,abs(r-b[i].x))); }
-  float t=dot(q,light), d=length(q-t*light)/radius; gl_FragColor=vec4(col*(t<0.?smoothstep(.96,1.03,d)*.95+.05:1.),a);
+  float t=dot(q,light), d=length(q-t*light)/radius; gl_FragColor=vec4(col*(t<0.?smoothstep(.96,1.03,d)*.95+.05:1.),a*(1.-hush));
   #include <colorspace_fragment>
 }`};

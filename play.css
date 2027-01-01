@@ -2,10 +2,9 @@
 body.playing #top,body.playing #dock,body.playing #tags,body.playing #hint{display:none}
 body.playing .side,body.playing #trip{display:none}
 #panel.mini>div:nth-of-type(1),#panel.mini small,#panel.mini dl,#panel.mini .cap p,#panel.mini .hear{display:none}#panel.mini .cap{min-height:0}
-#tabs #play{background:var(--hot);color:#2a0d00;border-color:transparent;font-weight:800;position:sticky;left:0;z-index:2;box-shadow:0 0 0 5px #02030a99}
 #ui{position:fixed;inset:0;pointer-events:none;display:none;z-index:3}
 body.playing #ui{display:block}
-#ui .bar{position:absolute;left:calc(12px + var(--sl));right:12px;top:calc(10px + var(--st));display:flex;align-items:center;gap:8px}
+#ui .bar{position:absolute;left:calc(12px + var(--sl));right:calc(108px + var(--sr));top:calc(10px + var(--st));display:flex;align-items:center;gap:8px}
 #ui .bar>*{pointer-events:auto}
 #ui h2{margin:0;font-size:22px;font-weight:800;line-height:1.1;text-shadow:0 1px 5px #000;pointer-events:none}
 .round{flex:none;width:46px;height:46px;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}

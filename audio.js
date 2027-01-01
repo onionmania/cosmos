@@ -90,12 +90,12 @@ export function makeSynth(ac, out = ac.destination) {
 }
 
 /* 단추와 첫 손길에 맞춰 소리를 켜요 */
-export function makeSound({ button, note, speaking }) {
-  const MODES = [['<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', '음악과 효과음'], ['<path d="M6 9.500a6 6 0 0112 0c0 6 2.500 7.500 2.500 7.500h-17S6 15.500 6 9.500zM10 20.500a2.200 2.200 0 004 0"/>', '효과음만'], ['<path d="M11 5L6.500 9H3v6h3.500l4.500 4zM16 9.500l5 5M21 9.500l-5 5"/>', '소리 끔']], AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { button.hidden = true; return { hop() {} }; }
+export function makeSound({ box, speaking }) {
+  const MODES = [['<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', '모두 켜기'], ['<path d="M6 9.500a6 6 0 0112 0c0 6 2.500 7.500 2.500 7.500h-17S6 15.500 6 9.500zM10 20.500a2.200 2.200 0 004 0"/>', '효과음만'], ['<path d="M11 5L6.500 9H3v6h3.500l4.500 4zM16 9.500l5 5M21 9.500l-5 5"/>', '끄기']], AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) { box.parentElement.hidden = true; return { hop() {} }; }
   let mode = 0, ac = null, synth = null, level = 1;
   try { mode = Math.min(2, Math.max(0, +localStorage.getItem('solar-sound') || 0)); } catch {}
-  const show = () => { button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MODES[mode][0]}</svg>`; button.dataset.off = +(mode === 2); button.setAttribute('aria-label', `소리: ${MODES[mode][1]}. 누르면 바뀌어요`); };
+  const show = () => { [...box.children].forEach((e, i) => e.setAttribute('aria-pressed', i === mode)); };
   const music = () => { if (!synth) return; const g = synth.music.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(mode ? 0 : .9, t + (mode ? .3 : 2.5)); };
   const tick = () => {
     if (!ac || ac.state !== 'running') return;
@@ -109,7 +109,8 @@ export function makeSound({ button, note, speaking }) {
   }
   for (const e of ['pointerdown', 'pointerup', 'keydown']) addEventListener(e, wake, true);
   document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else wake(); });
-  button.onclick = () => { mode = (mode + 1) % 3; try { localStorage.setItem('solar-sound', mode); } catch {} show(); note(MODES[mode][1]); if (mode < 2) { wake(); music(); if (mode === 1) synth?.hop(4); } else ac?.suspend(); };
+  box.innerHTML = MODES.map(([d, t]) => `<button><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
+  box.onclick = e => { const i = [...box.children].indexOf(e.target.closest('button')); if (i < 0) return; mode = i; try { localStorage.setItem('solar-sound', mode); } catch {} show(); if (mode < 2) { wake(); music(); if (mode === 1) synth?.hop(4); } else ac?.suspend(); };
   show(); wake(); // 브라우저가 허락하면 켜자마자, 아니면 처음 누를 때 시작
   return { hop(step) { if (mode === 2) return; wake(); synth?.hop(step); } };
 }
