@@ -505,7 +505,7 @@ const au = (b, day = days) => { // 진짜 자리(AU)
   if (b.id === 'sun') return new V3(); if (b.isMoon) return au(b.parentBody, day);
   const keep = rm, v = new V3(); rm = 1; onEllipse(b.el, kepler(b.el, day), v); rm = keep; return v.divideScalar(RK);
 };
-const play = makePlay({ THREE, S, OrbitControls, renderer, canvas: cv, sky, scene, controls, tex, by, bodies, thumb, speak, hush, calm, visit, au, day: () => (Date.now() - J2000) / 864e5, voice: !!(voice && window.SpeechSynthesisUtterance),
+const play = makePlay({ boom: k => sound.boom(k), hop: k => sound.hop(k), THREE, S, OrbitControls, renderer, canvas: cv, sky, scene, controls, tex, by, bodies, thumb, speak, hush, calm, visit, au, day: () => (Date.now() - J2000) / 864e5, voice: !!(voice && window.SpeechSynthesisUtterance),
   tour: goTrip, sizes: openSizes, stopTrip, quality: k => { share = k; crisp(); }, size: () => [W, H], back: () => { resize(); limits(); } });
 
 /* ---------- 시작 ---------- */

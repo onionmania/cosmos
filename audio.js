@@ -80,6 +80,8 @@ export function makeSynth(ac, out = ac.destination) {
     tape: () => tape,
     /** 음악 파일을 틀고, 못 읽었으면 until 초까지의 가락을 미리 예약 */
     schedule(until) { if (!tape) play(); if (tape !== 'fail') return; if (next < ac.currentTime) next = ac.currentTime + .1; while (next < until) { bar(bars++, next); next += BAR; } },
+    /** 쿵! k: 세기 0~1 */
+    boom(k = .6, t = ac.currentTime + .01) { const L = .8 + k * 2.4; tone(t, 92 - k * 34, { vol: .3 + .3 * k, rel: L, glide: .35, to: [fx, fxHall] }); wind(t - .005, L * 1.3, 620 - 300 * k, 60, .5 + .4 * k, .5, [fx, fxHall]); wind(t, .25, 2600, 300, .3, .6, [fx]); },
     /** 천체를 넘길 때: 휙 + 또롱. step 이 클수록 높은 음 */
     hop(step = 0, t = ac.currentTime + .01) {
       const m = 72 + PENTA[step % 5] + 12 * (Math.floor(step / 5) % 2);
@@ -92,7 +94,7 @@ export function makeSynth(ac, out = ac.destination) {
 /* 단추와 첫 손길에 맞춰 소리를 켜요 */
 export function makeSound({ box, speaking }) {
   const MODES = [['<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', '모두 켜기'], ['<path d="M6 9.500a6 6 0 0112 0c0 6 2.500 7.500 2.500 7.500h-17S6 15.500 6 9.500zM10 20.500a2.200 2.200 0 004 0"/>', '효과음만'], ['<path d="M11 5L6.500 9H3v6h3.500l4.500 4zM16 9.500l5 5M21 9.500l-5 5"/>', '끄기']], AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { box.parentElement.hidden = true; return { hop() {} }; }
+  if (!AC) { box.parentElement.hidden = true; return { hop() {}, boom() {} }; }
   let mode = 0, ac = null, synth = null, level = 1;
   try { mode = Math.min(2, Math.max(0, +localStorage.getItem('solar-sound') || 0)); } catch {}
   const show = () => { [...box.children].forEach((e, i) => e.setAttribute('aria-pressed', i === mode)); };
@@ -112,5 +114,5 @@ export function makeSound({ box, speaking }) {
   box.innerHTML = MODES.map(([d, t]) => `<button><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${t}</button>`).join('');
   box.onclick = e => { const i = [...box.children].indexOf(e.target.closest('button')); if (i < 0) return; mode = i; try { localStorage.setItem('solar-sound', mode); } catch {} show(); if (mode < 2) { wake(); music(); if (mode === 1) synth?.hop(4); } else ac?.suspend(); };
   show(); wake(); // 브라우저가 허락하면 켜자마자, 아니면 처음 누를 때 시작
-  return { hop(step) { if (mode === 2) return; wake(); synth?.hop(step); } };
+  return { hop(step) { if (mode === 2) return; wake(); synth?.hop(step); }, boom(k) { if (mode === 2) return; wake(); synth?.boom(k); } };
 }

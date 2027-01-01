@@ -42,6 +42,7 @@ body.playing #ui{display:block}
 .wide{display:block;width:100%;min-height:50px;margin-top:10px;border-radius:25px;background:var(--ink);color:#10142c;font-size:18px;font-weight:800}
 .wide.hot{background:var(--hot);color:#2a0d00}
 .wide:disabled{opacity:.45}
+#panel dl+.seg,#panel dl+div>.seg:first-child{margin-top:12px}
 #panel dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0 0}
 #panel dt{font-size:13px;color:var(--soft);line-height:1.3}#panel dd{margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.25;word-break:keep-all}
 .step{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
@@ -88,7 +89,7 @@ body.playing #ui{display:block}
 body.playing #toast{left:calc(12px + var(--sl));transform:translate(0,-14px) scale(.9)}body.playing #toast.on{transform:none}
 #toast svg{width:38px;height:38px}#toast small{display:block;font-size:13px;font-weight:600}#toast div{line-height:1.2}
 @media(max-width:480px){#toast{top:calc(66px + var(--st))}}
-@media(max-height:480px){#toast{left:calc(12px + var(--sl));transform:translate(0,-14px) scale(.9)}#toast.on{transform:none}.tiles .half{min-height:58px;padding:6px 14px}.tiles .half svg{width:38px;height:38px}}
+@media(max-height:480px){#panel>div:last-child{display:contents}#panel .wide.hot:not([hidden]){position:sticky;bottom:-2px;z-index:1;box-shadow:0 0 0 8px var(--panel)}#toast{left:calc(12px + var(--sl));transform:translate(0,-14px) scale(.9)}#toast.on{transform:none}.tiles .half{min-height:58px;padding:6px 14px}.tiles .half svg{width:38px;height:38px}}
 #marks .pin{border:2.5px solid #fff;font-size:18px;font-weight:800;padding:5px 12px;border-radius:18px;background:#0b1030}
 
 .lune{display:block;width:26px;height:26px;margin-left:-5px}.lune svg{display:block;width:100%}

@@ -32,6 +32,10 @@ const ICON = {
   air: '<path d="M4 44a20 20 0 0140 0z" fill="#5bb66a"/><path d="M4 44a20 20 0 0140 0" stroke="#9ed2ff" stroke-width="4" fill="none"/><path d="M1 36a24 24 0 0146 0" stroke="#4a86e8" stroke-width="4" fill="none"/><path d="M4 24a26 26 0 0140 0" stroke="#7a6bd8" stroke-width="4" fill="none"/><path d="M11 12a27 27 0 0126 0" stroke="#54e08a" stroke-width="3.5" stroke-linecap="round" fill="none"/>',
   sats: '<circle cx="22" cy="27" r="12" fill="#4aa3ff"/><path d="M15 22q5-3 8 1t-3 6-6-1z" fill="#5fce7a"/><ellipse cx="22" cy="27" rx="21" ry="8" transform="rotate(-28 22 27)" stroke="#cfd8ff" stroke-width="2" fill="none"/><g transform="rotate(20 39 13)"><rect x="35.5" y="9.5" width="7" height="7" rx="1.5" fill="#ffc24a"/><path d="M27 10.5h7v5h-7zM44 10.5h7v5h-7z" fill="#4b7bff"/></g>',
   reuse: '<path d="M24 3c4 4 5 8 5 13v14H19V16c0-5 1-9 5-13z" fill="#eef1ff"/><path d="M19 13h10v4H19z" fill="#26346e"/><path d="M19 27l-7 9M29 27l7 9" stroke="#26346e" stroke-width="3" stroke-linecap="round"/><path d="M20.500 31h7l-1.500 5h-4z" fill="#ff8f3a"/><path d="M4 38h40l-4 7H8z" fill="#8fa2ff"/><path d="M13 41.500h22" stroke="#ffd45c" stroke-width="2.500"/>',
+  impact: '<path d="M44 3L23 20l7 8z" fill="#ff8f3a"/><path d="M36 9L21 21l6 6z" fill="#ffe08a"/><path d="M11 24l7-6 9 3 3 8-5 8-10 1-6-6z" fill="#a08a78"/><circle cx="17" cy="26" r="2.600" fill="#6f5c4e"/><circle cx="23" cy="31" r="2" fill="#6f5c4e"/><path d="M3 45q8-7 21-3 13-4 21 3z" fill="#5bb66a"/>',
+  dino: '<path d="M4 31c6 1 9-2 12-7 3-6 8-7 12-6V9c0-3 3-5 7-5h7c3 0 4 2 4 5v4H36v3h6v3h-7c0 7-2 12-6 15v9h-6v-8h-4v8h-6V33C10 36 5 35 4 31z" fill="#6fbf5a"/><circle cx="36" cy="8.500" r="1.800" fill="#12301a"/><path d="M33 23l5 2" stroke="#4f9a40" stroke-width="3" stroke-linecap="round"/>',
+  guard: '<circle cx="20" cy="29" r="14" fill="#4aa3ff"/><path d="M12 24q5-4 9 0t-2 8-8-1zM23 34q5-3 8 0-2 6-6 7z" fill="#5fce7a"/><path d="M29 5l15 5v9c0 8-6 13-15 16z" fill="#ffd45c" opacity="0"/><path d="M6 15A20 20 0 0134 15" stroke="#ffd45c" stroke-width="3.500" stroke-linecap="round" fill="none"/><path d="M36 4l6 1 3 5-3 5-6-1-3-5z" fill="#a08a78"/><path d="M29 15l3-2" stroke="#ff8f3a" stroke-width="3" stroke-linecap="round"/>',
+  pits: '<path d="M2 24h44v20H2z" fill="#b98a5e"/><ellipse cx="24" cy="24" rx="20" ry="8" fill="#e0b784"/><ellipse cx="24" cy="25" rx="16" ry="5.600" fill="#6b4a32"/><path d="M19 28l5-6 5 6z" fill="#a97a52"/><path d="M8 38h32" stroke="#96693f" stroke-width="3" stroke-linecap="round"/>',
   quiz: '<path d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z" fill="#ffd45c"/><path d="M20 20q0-5 4.5-5t4.5 4c0 3-5 3-5 7" stroke="#5a3500" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="24" cy="32" r="2" fill="#5a3500"/>',
   board: '<rect x="6" y="5" width="36" height="38" rx="7" fill="#eef1ff"/><circle cx="17" cy="17" r="6" fill="#ff8f5a"/><circle cx="31" cy="17" r="6" fill="#ff8f5a"/><circle cx="17" cy="32" r="6" fill="#ff8f5a"/><circle cx="31" cy="32" r="5" fill="none" stroke="#9aa6d8" stroke-width="2" stroke-dasharray="3 3"/>',
 };
@@ -121,7 +125,7 @@ export function makePlay(app) {
   function zoomFit() { const d = dist(view.r, view.ry), o = cam.position.clone().sub(turn.target).setLength(d); turn.minDistance = d * .35; turn.maxDistance = d * 2.2; cam.position.copy(turn.target).add(o); }
   addEventListener('resize', () => { if (P.busy) { layout(true); if (!act.chase) aim(); } });
 
-  const ctx = { ...app, stage, cam, turn, planet, star, line, mark, say, seg, roll, slide, frameOn, layout, dist, lamp, fill, el, cap,
+  const ctx = { ...app, play: id => start(id), stage, cam, turn, planet, star, line, mark, say, seg, roll, slide, frameOn, layout, dist, lamp, fill, el, cap,
     speak: () => speak(capText), read: speak, eye: null, sizeNow: () => [W, H],
     note: (t, cls) => { const s = el('small', cls, t); cap.low.append(s); return s; },
     go: (t, on) => { const b = el('button', 'wide hot', t); b.onclick = on; cap.low.append(b); return b; },
@@ -173,7 +177,7 @@ export function makePlay(app) {
   function menu() {
     const b = sheet('menu', '놀이'), n = got.size; let t = el('div', 'tiles top');
     const PIC = GROUPS.flatMap(g => g[1]);
-    const add = (id, name, sub, on, cls) => { if (PIC.includes(id)) { const k = el('button', 'pict' + (got.has(id) ? ' seen' : '')), p = el('i'), i = PIC.indexOf(id), d = el('div'); p.style.backgroundPosition = `${i % 4 / 3 * 100}% ${Math.floor(i / 4) / 5 * 100}%`; d.append(el('b', '', name), el('span', '', sub)); k.append(p, d); k.onclick = on; t.append(k); return; } const k = el('button', cls); k.append(icon(id), el('b', '', name), el('span', '', sub)); k.onclick = on; t.append(k); };
+    const add = (id, name, sub, on, cls) => { if (PIC.includes(id)) { const k = el('button', 'pict' + (got.has(id) ? ' seen' : '')), p = el('i'), i = PIC.indexOf(id), d = el('div'); p.style.backgroundPosition = `${i % 4 / 3 * 100}% ${Math.floor(i / 4) / (Math.ceil(PIC.length / 4) - 1) * 100}%`; d.append(el('b', '', name), el('span', '', sub)); k.append(p, d); k.onclick = on; t.append(k); return; } const k = el('button', cls); k.append(icon(id), el('b', '', name), el('span', '', sub)); k.onclick = on; t.append(k); };
     add('board', '도장판', `${n} / ${ALL.length}개`, board, 'half'); add('quiz', '우주 퀴즈', '별 다섯 개 모으기', () => start('quiz'), 'half'); b.append(t); const all = el('div', 'groups'); b.append(all); for (const [g, ids] of GROUPS) { const s = el('section'); s.style.setProperty('--n', ids.length); t = el('div', 'tiles'); s.append(el('h3', '', g), t); all.append(s); for (const id of ids) { const p = PLAYS.find(p => p[0] === id); add(id, p[1], p[2], () => start(id)); } }
   }
 
@@ -241,7 +245,7 @@ export function makePlay(app) {
   }
 
   // 천체 카드에 더해지는 단추
-  P.chips = b => [...(b.id === 'sun' ? [['play:stars', '별 크기 비교']] : []), ...(INSIDE[b.id] ? [['play:inside', '속 보기']] : []), ...(GRAV[b.id] ? [['play:weight', '몸무게 재기']] : []), ...(b.id === 'earth' ? [['play:air', '대기권'], ['play:sats', '인공위성'], ['play:day', '낮과 밤'], ['play:season', '계절']] : []), ...(b.id === 'moon' ? [['play:phase', '달 모양'], ['play:eclipse', '일식과 월식']] : [])];
+  P.chips = b => [...(b.id === 'sun' ? [['play:stars', '별 크기 비교']] : []), ...(INSIDE[b.id] ? [['play:inside', '속 보기']] : []), ...(GRAV[b.id] ? [['play:weight', '몸무게 재기']] : []), ...(b.id === 'earth' ? [['play:air', '대기권'], ['play:sats', '인공위성'], ['play:dino', '공룡이 사라진 날'], ['play:guard', '지구 지키기'], ['play:day', '낮과 밤'], ['play:season', '계절']] : []), ...(b.cat === '소행성' ? [['play:impact', '떨어뜨리기'], ['play:guard', '지구 지키기']] : []), ...(b.id === 'mimas' ? [['play:pits', '구덩이 구경']] : []), ...(b.id === 'moon' ? [['play:pits', '구덩이 구경'], ['play:phase', '달 모양'], ['play:eclipse', '일식과 월식']] : [])];
   P.shot = () => { if (!act) return; cam.setViewOffset(W, H, 0, 0, W, H); cam.updateProjectionMatrix(); act.late?.(); renderer.render(stage, cam); }; // 사진은 가운데에 맞춰 찍어요
   Object.assign(P, { frame: draw, start, menu, close, stamp, board, quiz, act: () => act?.id, title: () => $('uititle').textContent, got: () => got, make });
   return P;
