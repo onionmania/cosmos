@@ -59,17 +59,17 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .disc{flex:none;width:46px;height:46px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}
 .disc svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #gear{position:fixed;z-index:3;top:calc(10px + var(--st));right:calc(12px + var(--sr));display:flex;align-items:center;justify-content:center;gap:6px;width:88px;padding:0}#gear svg{width:21px;height:21px}
-#gear svg,#set button svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#gear svg,#play svg,#set button svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 #set{position:fixed;inset:calc(8px + var(--st)) calc(8px + var(--sr)) auto auto;margin:0;padding:0;width:min(400px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px - var(--st) - var(--sb));overflow:auto;scrollbar-width:none;border:1.5px solid var(--line);border-radius:26px;background:var(--panel);color:var(--ink)}
 #set::backdrop{background:#0006}#set .in{padding:10px 14px 16px}
 #set header{display:flex;align-items:center;justify-content:space-between;padding-left:4px}#set h2{outline:0;margin:0;font-size:24px;font-weight:800}#set header .disc{border:0;background:var(--line);width:44px;height:44px}
 #set h3{margin:16px 4px 7px;font-size:15px;font-weight:700;line-height:1.2;color:var(--soft)}#set p{margin:7px 4px 0;font-size:14px;line-height:1.4;color:var(--soft);word-break:keep-all}
-#play{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;width:100%;margin-top:8px;padding:12px 16px;border-radius:20px;background:var(--hot);color:#2a0d00;text-align:left}#play svg{grid-row:span 2;width:36px;height:36px}#play b{font-size:20px;font-weight:800;line-height:1.25}#play span{font-size:14px;line-height:1.3;word-break:keep-all}
+#play{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 14px 0 11px;background:var(--hot);border-color:transparent;color:#2a0d00;font-weight:800;white-space:nowrap}#play svg{width:22px;height:22px}body.sizing #play{display:none}
 #set .seg{margin:0}#set .seg button{display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;font-size:16px}#set .seg svg{width:19px;height:19px}#snd button{letter-spacing:-.03em}
 .spds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.spds.six{grid-template-columns:repeat(3,1fr)}.spds button{min-height:44px;padding:0 4px;border-radius:22px;background:#0b1030;color:var(--soft);font-size:16px;white-space:nowrap}.spds [aria-pressed=true]{background:var(--ink);color:#10142c}
 #set .more{display:flex;gap:7px;margin-top:18px}#set .more button{flex:1;display:grid;justify-items:center;gap:5px;padding:11px 4px 10px;border-radius:18px;background:var(--line);font-size:15px;line-height:1.2;white-space:nowrap}#set .more svg{width:24px;height:24px}
-body.playing #play,body.playing #gmode,body.playing #gspd,body.sizing #gmode,body.sizing #gspd{display:none}
-@media(orientation:landscape) and (max-height:560px){#set{width:min(700px,calc(100vw - 16px))}#set .in{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#set header{grid-column:1/-1}#set h3{margin-top:10px}#set .more{margin-top:12px}#play{margin-top:4px;grid-area:2/1}#gspd{grid-area:3/1/5/2}#gmode{grid-area:2/2}#gmode h3{margin-top:0}#set .in>section:last-of-type{grid-area:3/2}#set .more{grid-area:4/2}body.playing #set,body.sizing #set{width:min(400px,calc(100vw - 16px))}body.playing #set .in,body.sizing #set .in{display:block}}
+body.playing #gmode,body.playing #gspd,body.sizing #gmode,body.sizing #gspd{display:none}
+@media(orientation:landscape) and (max-height:560px){#set{width:min(700px,calc(100vw - 16px))}#set .in{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}#set header{grid-column:1/-1}#set h3{margin-top:10px}#set .more{margin-top:12px}#gmode{grid-area:2/1}#gspd{grid-area:2/2}#set .in>section:last-of-type{grid-area:3/1}#set .more{grid-area:3/2}#gmode h3,#gspd h3{margin-top:0}body.playing #set,body.sizing #set{width:min(400px,calc(100vw - 16px))}body.playing #set .in,body.sizing #set .in{display:block}}
 #sizebar{display:flex;align-items:center;gap:9px}#sizebar b{font-size:21px;font-weight:800;text-shadow:0 1px 5px #000;white-space:nowrap}
 .side{position:fixed;top:0;z-index:1;width:46px;height:64px;margin-top:-32px;border-radius:23px;background:#141a38b8;border:1.5px solid var(--line);display:grid;place-items:center}
 .side svg{width:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -93,16 +93,16 @@ body.playing #play,body.playing #gmode,body.playing #gspd,body.sizing #gmode,bod
 </style>
 <div id="top">
   <div id="date"><b id="day"></b><span id="daynote">오늘의 자리</span><br><button id="today" hidden>오늘로</button></div>
-  <div id="sizebar" hidden><button id="sizeback" class="disc" aria-label="우주 놀이로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><b>크기 비교</b></div>
+  <div id="sizebar" hidden><button id="sizeback" class="disc" aria-label="놀이로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><b>크기 비교</b></div>
   <div class="row">
     <button class="pill" id="srt" hidden><i>↕</i><span id="srtt">기본 순서</span></button>
     <button class="pill" id="home">전체 보기</button>
+    <button class="pill" id="play"><svg viewBox="0 0 24 24"><path d="M12 2.500c3.500 2.500 5 6 5 9.500l-1.500 4h-7L7 12c0-3.500 1.500-7 5-9.500zM7 12l-3 3v3.500l4.500-2.500M17 12l3 3v3.500l-4.500-2.500M12 18.500v3"/><circle cx="12" cy="9.500" r="1.800"/></svg>놀이</button>
   </div>
 </div>
 <button id="gear" class="pill" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>설정</button>
 <dialog id="set" aria-label="설정"><div class="in">
   <header><h2 tabindex="-1" autofocus>설정</h2><button id="setx" class="disc" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
-  <button id="play"><svg viewBox="0 0 24 24"><path d="M12 2.500c3.500 2.500 5 6 5 9.500l-1.500 4h-7L7 12c0-3.500 1.500-7 5-9.500zM7 12l-3 3v3.500l4.500-2.500M17 12l3 3v3.500l-4.500-2.500M12 18.500v3"/><circle cx="12" cy="9.500" r="1.800"/></svg><b>우주 놀이</b><span>여행, 로켓, 별자리, 크기 비교, 퀴즈</span></button>
   <section id="gmode"><h3>보기 방식</h3><div class="seg" id="mode" role="group" aria-label="보기 방식"></div><p id="modenote"></p></section>
   <section id="gspd"><h3>시간 빠르기</h3><div class="spds" id="spd" role="group" aria-label="시간 빠르기"></div><p id="spdnote" hidden>지구가 1초에 태양을 한 바퀴 돌아요. 자전과 위성은 너무 빨라서 늦춰 보여 줘요.</p></section>
   <section><h3>소리</h3><div class="seg" id="snd" role="group" aria-label="소리"></div></section>
@@ -193,7 +193,7 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
   <p>위성, 왜소행성, 소행성, 혜성, 금성 구름: <a href="https://github.com/CelestiaProject/CelestiaContent">Celestia 프로젝트</a>. NASA, JPL, USGS, ESA 자료를 바탕으로 Askaniy Anpilogov, ItzImcool, AstroChara, cubicApocalypse, John van Vliet, Björn Jónsson, Paul Schenk, Philip Stooke 등이 만들었어요. 파일마다 CC0, CC BY, CC BY-SA, GPL 이용 조건이 달라요. 명왕성과 카론은 CC BY-NC-SA 3.0이라 상업적으로 쓸 수 없어요. 밝기와 색을 보기 좋게 바꿨어요.</p>
   <p>별자리의 별과 선: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD 3-Clause). 배경음악: Pixabay의 liecio, u_7hpxkdroz2. 탐사선과 우주 비행사 모형: NASA 3D Resources.</p>
   <p>하우메아, 마케마케, 에리스는 가까이서 찍은 사진이 아직 없어서 상상한 모습이에요. 핼리 혜성에는 다른 혜성(67P)의 표면을 썼어요. 명왕성, 카론, 트리톤, 프로테우스와 천왕성 위성들은 탐사선이 찍지 못한 곳을 비슷한 무늬로 채웠어요. 히페리온, 에로스, 베누의 울퉁불퉁한 모양은 사진을 보고 흉내 낸 거예요. 이오의 화산 연기와 엔셀라두스의 물줄기는 잘 보이게 키웠어요.</p>
-  <p>전체 화면의 크기와 거리는 보기 좋게 줄였어요. 진짜 크기는 우주 놀이의 크기 비교에서 볼 수 있어요. 위성이 도는 빠르기도 눈으로 볼 수 있게 늦췄어요. "진짜 그대로"에서는 행성 거리와 도는 빠르기가 진짜예요. 위성까지의 거리는 어디서나 화면용이고, 명왕성은 하트가 잘 보이게 세워 두었어요.</p>
+  <p>전체 화면의 크기와 거리는 보기 좋게 줄였어요. 진짜 크기는 놀이의 "크기 비교"에서 볼 수 있어요. 위성이 도는 빠르기도 눈으로 볼 수 있게 늦췄어요. "진짜 그대로"에서는 행성 거리와 도는 빠르기가 진짜예요. 위성까지의 거리는 어디서나 화면용이고, 명왕성은 하트가 잘 보이게 세워 두었어요.</p>
   <h2 id="howto">앱으로 설치하기</h2>
   <p id="howtext"></p>
   <button>닫기</button>

@@ -453,7 +453,7 @@ const setReal = on => {
   if (!turn) return; setSpeed(on ? 1 / 24 : 1); limits(); if (!sel && !lined) home(2.4);
 };
 $('gear').onclick = () => { $('hint').hidden = true; $('set').showModal(); $('set').scrollTop = 0; }; $('setx').onclick = () => $('set').close();
-$('set').addEventListener('click', e => { if (e.target === $('set') || e.target.closest('#play,#cam,#install,#credit')) $('set').close(); }, true);
+$('set').addEventListener('click', e => { if (e.target === $('set') || e.target.closest('#cam,#install,#credit')) $('set').close(); }, true);
 let nt; function note(s, ms = 6500) { clearTimeout(nt); const h = $('hint'); h.hidden = !s; h.textContent = s; h.style.opacity = 1; if (s) nt = setTimeout(() => h.style.opacity = 0, ms); }
 /* ---------- 앱 설치 ---------- */
 let offer = null; const standalone = matchMedia('(display-mode:standalone)').matches || navigator.standalone;
@@ -480,7 +480,7 @@ if (voice && window.SpeechSynthesisUtterance) {
 const TRIP = ['sun', 'mercury', 'venus', 'earth', 'moon', 'mars', 'mainbelt', 'jupiter', 'io', 'saturn', 'enceladus', 'titan', 'uranus', 'neptune', 'pluto', 'halley']; let trip = null;
 function stopTrip() { if (!trip) return; trip = null; $('trip').hidden = true; }
 function goTrip() { if (lined) toggleLine(); setTab('모두'); trip = { i: -1, t: 0, quiet: 0, talked: false }; $('trip').hidden = false; $('hint').hidden = true; nextStop(); }
-function nextStop() { const i = trip.i + 1; if (i >= TRIP.length) { stopTrip(); home(3); note('태양계 여행 끝! 다시 떠나고 싶으면 우주 놀이에서 골라요.'); play.stamp('tour'); return; } const b = by[TRIP[i]]; Object.assign(trip, { i, t: 0, quiet: 0, talked: false }); $('trip').firstElementChild.textContent = `태양계 여행 ${i + 1} / ${TRIP.length}`; sound.hop(step(b)); visit(b, i ? 3 : 2.4, true); setTimeout(() => { if (trip?.i === i) speak(`${b.name}. ${$('text').textContent}`); }, 900); }
+function nextStop() { const i = trip.i + 1; if (i >= TRIP.length) { stopTrip(); home(3); note('태양계 여행 끝! 다시 떠나고 싶으면 놀이에서 골라요.'); play.stamp('tour'); return; } const b = by[TRIP[i]]; Object.assign(trip, { i, t: 0, quiet: 0, talked: false }); $('trip').firstElementChild.textContent = `태양계 여행 ${i + 1} / ${TRIP.length}`; sound.hop(step(b)); visit(b, i ? 3 : 2.4, true); setTimeout(() => { if (trip?.i === i) speak(`${b.name}. ${$('text').textContent}`); }, 900); }
 function tripTick(dt) { if (!trip || document.hidden) return; trip.t += dt; const on = !!voice?.speaking; if (on) { trip.talked = true; trip.quiet = 0; } else trip.quiet += dt; if (trip.t > (trip.talked ? 6 : 13) && trip.quiet > 1.6 || trip.t > 40) nextStop(); }
 $('trip').lastElementChild.onclick = () => { hush(); stopTrip(); };
 

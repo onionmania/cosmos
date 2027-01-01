@@ -171,7 +171,7 @@ export function makePlay(app) {
   function sheet(name, title) { opened(); exit(); $('toast').classList.remove('on'); screen = name; $('shtitle').textContent = title; $('shback').hidden = name === 'menu'; $('sheet').hidden = false; const b = $('shbody'); b.replaceChildren(); b.scrollTop = 0; return b; }
 
   function menu() {
-    const b = sheet('menu', '우주 놀이'), n = got.size; let t = el('div', 'tiles top');
+    const b = sheet('menu', '놀이'), n = got.size; let t = el('div', 'tiles top');
     const PIC = GROUPS.flatMap(g => g[1]);
     const add = (id, name, sub, on, cls) => { if (PIC.includes(id)) { const k = el('button', 'pict' + (got.has(id) ? ' seen' : '')), p = el('i'), i = PIC.indexOf(id), d = el('div'); p.style.backgroundPosition = `${i % 4 / 3 * 100}% ${Math.floor(i / 4) / 5 * 100}%`; d.append(el('b', '', name), el('span', '', sub)); k.append(p, d); k.onclick = on; t.append(k); return; } const k = el('button', cls); k.append(icon(id), el('b', '', name), el('span', '', sub)); k.onclick = on; t.append(k); };
     add('board', '도장판', `${n} / ${ALL.length}개`, board, 'half'); add('quiz', '우주 퀴즈', '별 다섯 개 모으기', () => start('quiz'), 'half'); b.append(t); const all = el('div', 'groups'); b.append(all); for (const [g, ids] of GROUPS) { const s = el('section'); s.style.setProperty('--n', ids.length); t = el('div', 'tiles'); s.append(el('h3', '', g), t); all.append(s); for (const id of ids) { const p = PLAYS.find(p => p[0] === id); add(id, p[1], p[2], () => start(id)); } }
@@ -203,7 +203,7 @@ export function makePlay(app) {
     if (k < .3) { const cats = lv ? ['행성', '위성', '왜소행성', '소행성', '혜성', '항성'] : ['행성', '위성', '항성'], pool = lv ? bodies : [by.sun, ...planets, by.moon, by.io, by.titan, by.europa], b = pick(pool.filter(x => cats.includes(x.cat)));
       return { key: 'c' + b.id, ask: `${b.name}${josa(b.name)} 무엇일까요?`, show: b.id, ok: b.cat, opts: shuffle([b.cat, ...shuffle(cats.filter(c => c !== b.cat)).slice(0, 2)]), tip: `${b.cat}: ${CATS[b.cat][1]}` }; }
     if (k < .5) { const pool = lv ? bodies.filter(b => b.real > .1) : [by.sun, ...planets, by.moon]; let a, b; do { a = pick(pool); b = pick(pool); } while (a === b || Math.max(a.real, b.real) / Math.min(a.real, b.real) < (lv ? 1.25 : 1.8)); const big = a.real > b.real ? a : b;
-      return { key: 'b' + [a.id, b.id].sort(), ask: '누가 더 클까요?', ok: big.id, opts: [a.id, b.id], tip: '우주 놀이의 "크기 비교"에서 줄을 세워 보면 알 수 있어요.' }; }
+      return { key: 'b' + [a.id, b.id].sort(), ask: '누가 더 클까요?', ok: big.id, opts: [a.id, b.id], tip: '놀이의 "크기 비교"에서 줄을 세워 보면 알 수 있어요.' }; }
     if (k < .65) { const pool = lv ? bodies.filter(b => ['행성', '왜소행성', '위성'].includes(b.cat)) : [by.sun, ...planets, by.moon], b = pick(pool), same = shuffle(pool.filter(x => x !== b)).slice(0, 2);
       return { key: 'n' + b.id, ask: '이 천체의 이름은 무엇일까요?', show: b.id, ok: b.name, opts: shuffle([b.name, ...same.map(x => x.name)]), tip: b.text.split(/(?<=[.!?])\s/)[0] }; }
     if (lv && k < .75) { const m = pick(bodies.filter(b => b.isMoon && b.parent !== 'pluto')), own = [...new Set(bodies.filter(b => b.isMoon && b.parent !== m.parent && b.parent !== 'pluto').map(b => b.parent))];
@@ -236,7 +236,7 @@ export function makePlay(app) {
   }
   function done(res) {
     const n = res.filter(Boolean).length, b = sheet('quizing', '다 풀었어요!'), d = el('div', 'mid'); d.append(stars(res), el('p', 'ask', n === 5 ? '다섯 개 모두! 우주 박사님이네요!' : `별 ${n}개를 모았어요. ${n > 2 ? '아주 잘했어요!' : '한 번 더 해 볼까요?'}`)); b.append(d);
-    const g = el('button', 'wide hot', '새 문제 풀기'), m = el('button', 'wide', '우주 놀이로'); g.onclick = quiz; m.onclick = menu; d.append(g, m); speak(d.querySelector('.ask').textContent);
+    const g = el('button', 'wide hot', '새 문제 풀기'), m = el('button', 'wide', '놀이로'); g.onclick = quiz; m.onclick = menu; d.append(g, m); speak(d.querySelector('.ask').textContent);
     if (n === 5 && !test) { stamp.quiz = true; stamp('quiz'); }
   }
 
