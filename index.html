@@ -2,13 +2,13 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>태양계 탐험</title>
+<title>코스모스</title>
 <meta name="claude:search" content="A 3D solar system simulator in Korean for young children. Pinch to zoom, drag to turn and tap a star, planet, dwarf planet, moon, asteroid or comet to fly to it, with category labels and read-aloud facts. Includes time controls and true-size line-ups. Realistic planet photos on a dark starry sky, like a small planetarium or orrery.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#02030a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="태양계">
+<meta name="apple-mobile-web-app-title" content="코스모스">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="play.css">
 <link rel="preload" href="lib/fonts/Pretendard-subset.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{color-scheme:dark;--ink:#f4f6ff;--soft:#b9c3e6;--panel:#141a38;--line:#2d3768;--hot:#ff8f5a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--ink:#f4f6ff;--soft:#b9c3e6;--panel:#141a38;--line:#2d3768;--hot:#ff8f5a;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:#02030a;color:var(--ink);overflow:hidden;overscroll-behavior:none}
 @font-face{font-family:Pretendard;font-weight:100 900;font-display:swap;src:url(lib/fonts/Pretendard-subset.woff2) format("woff2")}
@@ -44,10 +44,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <canvas id="sky" aria-label="3차원 태양계. 한 손가락으로 돌리고 두 손가락으로 확대하거나 옮겨요."></canvas>
 <div id="tags" aria-hidden="true"></div>
-<div id="load"><h1>태양계 탐험</h1><p id="msg">로켓에 연료를 넣고 있어요</p><i><b id="bar"></b></i></div>
+<div id="load"><h1>코스모스</h1><p id="msg">로켓에 연료를 넣고 있어요</p><i><b id="bar"></b></i></div>
 
 <style>
-#top{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(10px + var(--st)) calc(118px + var(--sr)) 0 calc(14px + var(--sl));display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
 #top>*{pointer-events:auto}
 #date{pointer-events:none;line-height:1.25;text-shadow:0 1px 4px #000}
 #date b{display:block;font-size:21px;font-weight:800}
@@ -62,13 +62,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #spd[data-lv="1"] s:nth-child(-n+1),#spd[data-lv="2"] s:nth-child(-n+2),#spd[data-lv="3"] s{background:#fff}
 #spd[data-lv="0"]{color:var(--soft)}
 .pill[aria-pressed=true]{background:var(--ink);color:#0b1030;border-color:var(--ink)}
-#cam{position:fixed;right:62px;top:calc(64px + var(--st));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}
-#cam svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.disc{flex:none;width:46px;height:46px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);display:grid;place-items:center}
+.disc svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#cam,#snd{position:fixed;top:calc(10px + var(--st));z-index:3}#snd{right:calc(12px + var(--sr))}#cam{right:calc(64px + var(--sr))}#snd[data-off="1"]{color:var(--soft)}
+#mode{display:flex;align-items:center;justify-content:center;gap:6px;min-width:118px}#mode svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}#mode .m1,#mode.real .m0{display:none}#mode.real .m1{display:inline}#mode.real{background:#e9f0ff;color:#10142c;border-color:transparent}
+#sizebar{display:flex;align-items:center;gap:9px}#sizebar b{font-size:21px;font-weight:800;text-shadow:0 1px 5px #000;white-space:nowrap}
 .side{position:fixed;top:0;z-index:1;width:46px;height:64px;margin-top:-32px;border-radius:23px;background:#141a38b8;border:1.5px solid var(--line);display:grid;place-items:center}
 .side svg{width:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.side:active,#cam:active,#snd:active,.pill:active,.chip:active,#pick button:active{transform:scale(.94)}
+.side:active,.disc:active,.pill:active,.chip:active,#pick button:active{transform:scale(.94)}
 #prev{left:8px}#next{right:8px}
-#trip{position:fixed;left:12px;top:calc(62px + var(--st));z-index:2;display:flex;align-items:center;gap:10px;padding:5px 5px 5px 16px;border-radius:26px;background:var(--panel);border:1.5px solid var(--hot);white-space:nowrap;font-weight:700}
+#trip{position:fixed;left:calc(12px + var(--sl));top:calc(62px + var(--st));z-index:2;display:flex;align-items:center;gap:10px;padding:5px 5px 5px 16px;border-radius:26px;background:var(--panel);border:1.5px solid var(--hot);white-space:nowrap;font-weight:700}
 #trip button{min-height:40px;padding:0 14px;border-radius:20px;background:var(--hot);color:#2a0d00}
 #snap{padding:14px;border:1.5px solid var(--line);border-radius:24px;background:var(--panel);color:var(--ink);max-width:min(440px,calc(100vw - 28px))}
 #snap::backdrop{background:#000c}#snap img{display:block;max-width:100%;max-height:58vh;margin:0 auto 12px;border-radius:14px;border:5px solid #fff}
@@ -76,24 +79,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}#flash.on{animation:fl .45s}@keyframes fl{0%{opacity:.85}100%{opacity:0}}
 #hint{position:fixed;left:50%;top:calc(116px + var(--st));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:20px;background:var(--panel);text-align:center;word-break:keep-all;pointer-events:none;transition:opacity .6s;font-size:16px}
 #date{white-space:nowrap}
-#snd{position:fixed;right:12px;top:calc(64px + var(--st));width:44px;height:44px;padding:0;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);font-size:19px;line-height:1}
+@media(max-height:480px){#hint{top:calc(64px + var(--st))}}
 @media(max-width:480px){#date b{font-size:17px}#date span{font-size:14px}.pill{padding:0 11px;font-size:15px}.row{gap:6px}}
 .pill,.row{flex:none}#date{min-width:0;overflow:hidden}
-@media(max-width:480px){#top{padding-left:12px;padding-right:10px;gap:6px}#spd.long i{display:none}}
+@media(max-width:480px){#top{padding-left:12px;gap:6px}#spd.long i{display:none}.disc{width:44px;height:44px}#snd{right:10px}#cam{right:59px}#top{padding-right:109px}}
+@media(min-width:560px) and (max-height:480px){body:has(#card:not([hidden])) :is(#mode,#date){visibility:hidden}}
+@media(max-width:559px){body:has(#trip:not([hidden])) :is(#mode,#today){display:none}#mode,#srt{position:fixed;right:10px;top:calc(64px + var(--st));min-height:42px}}
 @media(max-width:380px){.pill{padding:0 9px;font-size:14px}#srt i{display:none}.row{gap:5px}#spd{min-width:80px}#srt{min-width:92px}#spd i{margin-right:4px}#date b{font-size:16px}#date span{font-size:13px}}
 #today{pointer-events:auto;min-height:40px;margin-top:6px;padding:0 13px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);font-size:15px}
 </style>
 <div id="top">
   <div id="date"><b id="day"></b><span id="daynote">오늘의 자리</span><br><button id="today" hidden>오늘로</button></div>
+  <div id="sizebar" hidden><button id="sizeback" class="disc" aria-label="우주 놀이로 돌아가기"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><b>크기 비교</b></div>
   <div class="row">
+    <button class="pill" id="mode" aria-label="보기 방식 바꾸기: 보기 좋게 또는 진짜 그대로"><svg viewBox="0 0 24 24"><g class="m0"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></g><path class="m1" d="M2.500 16L16 2.500 21.500 8 8 21.500zM6.500 12l2.500 2.500M10 8.500l1.800 1.800M13 5.500l2.500 2.500"/></svg><span id="modet">보기 좋게</span></button>
     <button class="pill" id="spd" data-lv="1"><i><s></s><s></s><s></s></i><span id="spdt">천천히</span></button>
     <button class="pill" id="srt" hidden><i>↕</i><span id="srtt">기본 순서</span></button>
     <button class="pill" id="home">전체 보기</button>
-    <button class="pill" id="line" aria-pressed="false">크기 대보기</button>
   </div>
 </div>
-<button id="snd"></button>
-<button id="cam" aria-label="사진 찍기"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button id="cam" class="disc" aria-label="사진 찍기"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button id="snd" class="disc"></button>
 <button class="side" id="prev" aria-label="앞 천체 보기" hidden><svg viewBox="0 0 20 20"><path d="M12 3L5 10l7 7"/></svg></button>
 <button class="side" id="next" aria-label="다음 천체 보기" hidden><svg viewBox="0 0 20 20"><path d="M8 3l7 7-7 7"/></svg></button>
 <div id="trip" hidden><span></span><button>그만하기</button></div><div id="flash"></div>
@@ -141,8 +147,6 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
 #tabs{display:flex;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none;touch-action:pan-x}
 #tabs::-webkit-scrollbar{display:none}
 #tabs::before,#tabs::after{content:"";margin:auto}
-#tabs #mode{background:#0d1230;border:1.5px dashed #6a79c0;color:#cdd6ff;font-weight:700;padding:0 13px}
-#tabs #mode.real{background:#e9f0ff;color:#10142c;border:1.5px solid transparent}
 @media(hover:hover){#pick,#tabs,#links,.roll,#pick button,#tabs button,#links button,.roll button{cursor:grab}}.drag,.drag button{cursor:grabbing!important}
 #tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:22px;background:var(--panel);border:1.5px solid var(--line);color:var(--c,var(--ink));font-size:16px}
 #tabs [aria-pressed=true]{background:var(--c,var(--ink));color:#10142c;border-color:transparent}
@@ -159,9 +163,9 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
 #pick .moonb{width:58px;padding-top:10px;font-size:13px;color:var(--soft)}
 #pick .moonb i{--s:32px;margin-bottom:3px}
 #pick [aria-pressed=true]{background:var(--ink);color:#0b1030}
-@media(min-width:760px){#card{position:absolute;left:16px;bottom:calc(152px + var(--sb));width:360px;margin:0}}
+@media(min-width:760px),(min-width:560px) and (orientation:landscape){#card{position:absolute;left:calc(16px + var(--sl));bottom:calc(152px + var(--sb));width:min(360px,44vw);margin:0}}
 @media(max-height:700px){#moons{display:none}#card{padding:10px 16px 12px}#card p{font-size:16px;margin:4px 0 7px}#card h2{font-size:26px}}
-@media(min-width:760px) and (max-height:620px){#card:not([hidden])~#tabs{display:none}#card{bottom:calc(92px + var(--sb));max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:none;touch-action:pan-x pan-y}#card::-webkit-scrollbar{display:none}}
+@media(min-width:560px) and (max-height:620px) and (orientation:landscape){#card:not([hidden])~#tabs{display:none}#card{bottom:calc(92px + var(--sb));max-height:calc(100vh - 104px);overflow-y:auto;scrollbar-width:none;touch-action:pan-x pan-y}#card::-webkit-scrollbar{display:none}}
 @media(max-height:560px){#card p{font-size:16px;margin:4px 0 8px}#card h2{font-size:25px}}
 </style>
 <div id="dock">
@@ -173,7 +177,7 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
     <p id="text"></p><dl id="facts"></dl><dl id="phys"></dl>
     <div id="moons"></div><div id="links"></div>
   </section>
-  <div id="tabs" role="group" aria-label="분류 고르기"><button id="play">우주 놀이</button><button id="mode" aria-label="보기 방식 바꾸기: 보기 좋게 또는 진짜 그대로"><span id="modei">🔭</span> <span id="modet">보기 좋게</span></button></div>
+  <div id="tabs" role="group" aria-label="분류 고르기"><button id="play">우주 놀이</button></div>
   <nav id="pick" aria-label="천체 고르기"></nav>
 </div>
 <dialog id="about" aria-label="사진 출처와 도움말">
@@ -182,7 +186,7 @@ i.saturn::after{content:"";position:absolute;inset:30% -20%;border:calc(var(--s)
   <p>위성, 왜소행성, 소행성, 혜성, 금성 구름: <a href="https://github.com/CelestiaProject/CelestiaContent">Celestia 프로젝트</a>. NASA, JPL, USGS, ESA 자료를 바탕으로 Askaniy Anpilogov, ItzImcool, AstroChara, cubicApocalypse, John van Vliet, Björn Jónsson, Paul Schenk, Philip Stooke 등이 만들었어요. 파일마다 CC0, CC BY, CC BY-SA, GPL 이용 조건이 달라요. 명왕성과 카론은 CC BY-NC-SA 3.0이라 상업적으로 쓸 수 없어요. 밝기와 색을 보기 좋게 바꿨어요.</p>
   <p>별자리의 별과 선: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>(Olaf Frohn, BSD 3-Clause). 배경음악: Pixabay의 liecio, u_7hpxkdroz2. 탐사선과 우주 비행사 모형: NASA 3D Resources.</p>
   <p>하우메아, 마케마케, 에리스는 가까이서 찍은 사진이 아직 없어서 상상한 모습이에요. 핼리 혜성에는 다른 혜성(67P)의 표면을 썼어요. 명왕성, 카론, 트리톤, 프로테우스와 천왕성 위성들은 탐사선이 찍지 못한 곳을 비슷한 무늬로 채웠어요. 히페리온, 에로스, 베누의 울퉁불퉁한 모양은 사진을 보고 흉내 낸 거예요. 이오의 화산 연기와 엔셀라두스의 물줄기는 잘 보이게 키웠어요.</p>
-  <p>전체 화면의 크기와 거리는 보기 좋게 줄였어요. 진짜 크기는 크기 대보기에서 볼 수 있어요. 위성이 도는 빠르기도 눈으로 볼 수 있게 늦췄어요. "진짜 그대로"에서는 행성 거리와 도는 빠르기가 진짜예요. 위성까지의 거리는 어디서나 화면용이고, 명왕성은 하트가 잘 보이게 세워 두었어요.</p>
+  <p>전체 화면의 크기와 거리는 보기 좋게 줄였어요. 진짜 크기는 우주 놀이의 크기 비교에서 볼 수 있어요. 위성이 도는 빠르기도 눈으로 볼 수 있게 늦췄어요. "진짜 그대로"에서는 행성 거리와 도는 빠르기가 진짜예요. 위성까지의 거리는 어디서나 화면용이고, 명왕성은 하트가 잘 보이게 세워 두었어요.</p>
   <h2 id="howto">앱으로 설치하기</h2>
   <p id="howtext"></p>
   <button>닫기</button>

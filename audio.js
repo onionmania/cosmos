@@ -91,11 +91,11 @@ export function makeSynth(ac, out = ac.destination) {
 
 /* 단추와 첫 손길에 맞춰 소리를 켜요 */
 export function makeSound({ button, note, speaking }) {
-  const MODES = [['🎵', '음악과 효과음'], ['🔔', '효과음만'], ['🔇', '소리 끔']], AC = window.AudioContext || window.webkitAudioContext;
+  const MODES = [['<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>', '음악과 효과음'], ['<path d="M6 9.500a6 6 0 0112 0c0 6 2.500 7.500 2.500 7.500h-17S6 15.500 6 9.500zM10 20.500a2.200 2.200 0 004 0"/>', '효과음만'], ['<path d="M11 5L6.500 9H3v6h3.500l4.500 4zM16 9.500l5 5M21 9.500l-5 5"/>', '소리 끔']], AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) { button.hidden = true; return { hop() {} }; }
   let mode = 0, ac = null, synth = null, level = 1;
   try { mode = Math.min(2, Math.max(0, +localStorage.getItem('solar-sound') || 0)); } catch {}
-  const show = () => { button.textContent = MODES[mode][0]; button.setAttribute('aria-label', `소리: ${MODES[mode][1]}. 누르면 바뀌어요`); };
+  const show = () => { button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${MODES[mode][0]}</svg>`; button.dataset.off = +(mode === 2); button.setAttribute('aria-label', `소리: ${MODES[mode][1]}. 누르면 바뀌어요`); };
   const music = () => { if (!synth) return; const g = synth.music.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(mode ? 0 : .9, t + (mode ? .3 : 2.5)); };
   const tick = () => {
     if (!ac || ac.state !== 'running') return;

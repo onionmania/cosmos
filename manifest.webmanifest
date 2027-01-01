@@ -1,6 +1,6 @@
 {
-  "name": "태양계 탐험",
-  "short_name": "태양계",
+  "name": "코스모스",
+  "short_name": "코스모스",
   "description": "손으로 돌리고 확대하며 태양계를 탐험하는 3D 우주 앱",
   "lang": "ko",
   "start_url": "./",

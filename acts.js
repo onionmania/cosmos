@@ -218,7 +218,7 @@ export const ACTS = {
     return { end() { x.canvas.removeEventListener('pointerdown', down); x.canvas.removeEventListener('pointerup', up); }, tick(d) { t += d; follow(); parts.forEach((p, i) => p.forEach(m => { m.uniforms.time.value = t; m.uniforms.on.value += ((i === focus) - m.uniforms.on.value) * Math.min(1, d * 7); })); } };
   },
 
-  /* ---------- 별 크기 대보기 ---------- */
+  /* ---------- 별 크기 비교 ---------- */
   stars(x) {
     const T = x.THREE, S = x.S, AUR = 215.03, GAP = .12;
     const dress = makeLooks(T, S), dotOf = id => LOOK[id]?.dot || '#ffc93c';
