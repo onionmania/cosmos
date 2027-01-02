@@ -13,7 +13,7 @@ SHOT = {  # 장면마다 보기 좋은 순간: (단추를 누르는 코드, 그�
     'night': ("q('오리온');R()", 40), 'stars': ("q('베텔');R()", 60), 'life': ("q('초신성');R()", 70), 'hole': ("R()", 30), 'galaxy': ("R()", 8),
     'sizep': ("R()", 110), 'sizem': ("R()", 110), 'sized': ("R()", 110),
     'reuse': ("const c=[...document.querySelectorAll('.roll button')].find(b=>b.textContent=='착륙!');c.click();R()", 60), 'air': ("q('열권');R()", 60), 'sats': ("q('GPS');R()", 30),
-    'impact': ("R();q('떨어뜨리기!')", 62), 'dino': ("R()", 20), 'guard': ("R()", 75), 'pits': ("R()", 6)}
+    'impact': ("q('바다에');R();q('떨어뜨리기!')", 104), 'dino': ("R()", 20), 'guard': ("R()", 75), 'pits': ("R()", 6)}
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', '8792'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 sheet = Image.new('RGB', (W * 4, H * ((len(ids) + 3) // 4)), (7, 11, 30))
 try:
